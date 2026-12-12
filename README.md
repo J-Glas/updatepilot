@@ -16,3 +16,5 @@ For a Start menu entry, run `out/UpdatePilotSetup.exe`. Keep that setup file. Re
 No third-party installer runs. No task is created during setup. Read [limitations](KNOWN_ISSUES.md) before use.
 
 Select **More sources** for an optional WinGet scan plus public GitHub releases for GitHub CLI and PowerShell and the Node.js version manifest. Results are same-major suggestions. Existing WinGet candidates take priority. Review channel and architecture before any manual action.
+
+Select **Hide to tray** to keep the monitor open. Right-click the tray icon for checks, deferred records, pauses or exit. Pauses cover both automatic schedules. Manual checks remain available. Resume from the tray. A hidden monitor can show one warning for consecutive incomplete scans. Close the app for the separate daily task to run.

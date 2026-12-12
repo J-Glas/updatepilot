@@ -8,6 +8,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
 namespace Pilot
@@ -16,7 +17,8 @@ namespace Pilot
     {
         internal static bool German = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="de";
         static string T(string en,string de) => German ? de : en;
-        bool dark, busy, online;
+        bool dark, busy, online, notified;
+        Tray tray;
         string folder="";
         List<Item> rows = new List<Item>();
         readonly DispatcherTimer timer = new DispatcherTimer { Interval=TimeSpan.FromHours(6) };
@@ -65,7 +67,10 @@ namespace Pilot
             root.Children.Add(grid);
             search.TextChanged+=(_,e)=>Filter();
             grid.SelectionChanged+=(_,e)=>Describe();
-            timer.Tick+=async (_,e)=>await Scan(true);
+            timer.Tick+=async (_,e)=>{if(!Pause.Current())await Scan(true);else Summary();};
+            Closed+=(_,e)=>{timer.Stop();tray?.Dispose();tray=null;};
+            using(var badge=Tray.CreateIcon())
+                Icon=System.Windows.Interop.Imaging.CreateBitmapSourceFromHIcon(badge.Handle,Int32Rect.Empty,BitmapSizeOptions.FromEmptyOptions());
             Render();
             Loaded+=async (_,e)=>{if(!TestMode)await Scan(false);};
         }
@@ -101,6 +106,14 @@ namespace Pilot
             return b;
         }
 
+        void ToTray()
+        {
+            void Open(){Show();WindowState=WindowState.Normal;Activate();Summary();}
+            if(tray==null)tray=new Tray(Open,async ()=>await Scan(true),()=>{
+                mode=4;search.Clear();Filters();Filter();Open();
+            },Close,Summary);
+            Hide();
+        }
         async void Schedules()
         {
             try
@@ -167,6 +180,7 @@ namespace Pilot
                     "UpdatePilot",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes)
                     await Scan(true,true);
             });
+            ActionButton(tools,T("Hide to tray","Im Infobereich ausblenden"),ToTray);
             AutomationProperties.SetName(search,T("Search registrations","Einträge suchen"));
             AutomationProperties.SetName(grid,T("Software inventory","Softwarebestand"));
             grid.Columns.Clear();
@@ -223,7 +237,7 @@ namespace Pilot
         {
             note.Text=T("◈  Monitor only   ·   No installation","◈  Nur überwachen   ·   Keine Installation")+"   ·   "+
                 (busy?T("Scanning…","Prüfung läuft…"):(online?"WinGet":T("Local inventory","Lokaler Bestand"))+"   "+(scanned==default?"":scanned.ToString("t")))+
-                (timer.IsEnabled?T("   ·   Every 6 h while open","   ·   Alle 6 Std. bei geöffnetem Fenster"):"")+
+                (Pause.Current()?T("   Ⅱ  Automation paused","   Ⅱ  Automatik pausiert"):timer.IsEnabled?T("   ·   Every 6 h while open","   ·   Alle 6 Std. bei geöffnetem Fenster"):"")+
                 (warnings.Length==0?"":T("   ⚠  Incomplete scan — ","   ⚠  Unvollständig — ")+string.Join(", ",warnings));
         }
         async Task Scan(bool web,bool feeds=false)
@@ -250,7 +264,19 @@ namespace Pilot
                 if(!web && mode==1)mode=0;
             }
             catch(Exception){errors.Add(T("Scan failed. Check access and retry.","Prüfung fehlgeschlagen. Zugriff prüfen und erneut versuchen."));}
-            finally {warnings=errors.Distinct().ToArray(); busy=false;tools.IsEnabled=true;Display(rows);}
+            finally
+            {
+                warnings=errors.Distinct().ToArray();
+                busy=false;
+                tools.IsEnabled=true;
+                Display(rows);
+                if(warnings.Length==0)notified=false;
+                else if(!IsVisible && !notified && tray!=null)
+                {
+                    tray.Notice(T("Incomplete scan. Open UpdatePilot for details.","Prüfung unvollständig. Details in UpdatePilot."));
+                    notified=true;
+                }
+            }
         }
     }
 }

@@ -15,6 +15,9 @@ namespace Pilot
             {
                 if(History.Parse("invalid")!=null || History.Parse("2026-12-12T12:00:00.0000000Z\t2\t1\tchecked\tonline")==null)
                     throw new Exception("History validation");
+                var now=DateTime.UtcNow;
+                if(!Pause.Active("damaged",now) || !Pause.Active(now.AddHours(1).ToString("O"),now)
+                    || Pause.Active(now.AddSeconds(-1).ToString("O"),now))throw new Exception("Pause");
                 SafetyTests.Run();
                 ReviewTests.Run();
                 VendorMetadataTests.Run();

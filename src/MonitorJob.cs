@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using System.Linq;
 namespace Pilot
 {
@@ -9,8 +8,7 @@ namespace Pilot
         {
             try
             {
-                var dir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"UpdatePilot");
-                if(File.Exists(Path.Combine(dir,"paused")))return 4;
+                if(Pause.Current())return 4;
                 bool partial=false;
                 var rows=Program.Scan(true,_=>partial=true);
                 History.Record(rows.Count,rows.Count(x=>Desktop.Matches(x,1)),partial,true);

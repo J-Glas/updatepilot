@@ -30,7 +30,7 @@ Available Upgrades:
             items.Clear();
             items.Add(user);
             Inventory.ParseDetails(fixture.Replace("Machine", "User"), items);
-            if (items.Count != 1 || user.Available != "2.0")
+            if (items.Count != 1 || user.Available != "2.0" || user.PackageId != "Example.Tool")
                 throw new Exception("Product match failed.");
 
             foreach (string invalid in new[] { "Name Id Version", fixture.Replace("1/1", "1/2"),

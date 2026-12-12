@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -19,6 +20,10 @@ namespace Pilot
         static string T(string en,string de) => German ? de : en;
         bool dark, busy, online, notified;
         Tray tray;
+        Theme choice=Appearance.Load();
+        bool contrast;
+        readonly StackPanel guidePanel=new StackPanel {VerticalAlignment=VerticalAlignment.Center};
+        readonly DockPanel bottom=new DockPanel();
         string folder="";
         List<Item> rows = new List<Item>();
         readonly DispatcherTimer timer = new DispatcherTimer { Interval=TimeSpan.FromHours(6) };
@@ -61,7 +66,10 @@ namespace Pilot
             Place(filters,Dock.Top);
             note.Margin=new Thickness(0,4,0,14);
             Place(note,Dock.Top);
-            footer.Child=new ScrollViewer {Content=details,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,MaxHeight=108};
+            DockPanel.SetDock(guidePanel,Dock.Right);
+            bottom.Children.Add(guidePanel);
+            bottom.Children.Add(new ScrollViewer {Content=details,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,MaxHeight=108});
+            footer.Child=bottom;
             footer.Margin=new Thickness(0,12,0,0);
             Place(footer,Dock.Bottom);
             root.Children.Add(grid);
@@ -72,6 +80,12 @@ namespace Pilot
             using(var badge=Tray.CreateIcon())
                 Icon=System.Windows.Interop.Imaging.CreateBitmapSourceFromHIcon(badge.Handle,Int32Rect.Empty,BitmapSizeOptions.FromEmptyOptions());
             Render();
+            SourceInitialized+=(_,e)=>{
+                var source=(HwndSource)PresentationSource.FromVisual(this);
+                source.AddHook(WatchWindows);
+                Appearance.Caption(source.Handle,dark && !contrast);
+            };
+            Activated+=(_,e)=>RefreshTheme(Appearance.WindowsDark());
             Loaded+=async (_,e)=>{if(!TestMode)await Scan(false);};
         }
 
@@ -133,9 +147,58 @@ namespace Pilot
             }
             catch(Exception){MessageBox.Show(this,T("Cannot verify or change the schedule. Check Task Scheduler.","Zeitplan nicht prüfbar oder änderbar. Aufgabenplanung prüfen."));}
         }
-        void Render()
+        IntPtr WatchWindows(IntPtr hwnd,int message,IntPtr wParam,IntPtr lParam,ref bool handled)
         {
-            var hc=SystemParameters.HighContrast;
+            if(message==0x001A || message==0x031A || message==0x0015)
+                Dispatcher.BeginInvoke(new Action(()=>RefreshTheme(Appearance.WindowsDark())));
+            return IntPtr.Zero;
+        }
+
+        internal void RefreshTheme(bool windowsDark)
+        {
+            if(dark!=Appearance.Dark(choice,windowsDark) || contrast!=SystemParameters.HighContrast)
+                Render(windowsDark);
+        }
+
+        void ThemePicker()
+        {
+            string[] labels={"System",T("Light","Hell"),T("Dark","Dunkel")};
+            var menu=new ContextMenu{Background=grid.Background,Foreground=Foreground};
+            var button=ActionButton(tools,T("Theme · ","Design · ")+labels[(int)choice]+"  ▾",()=>menu.IsOpen=true);
+            menu.PlacementTarget=button;
+            menu.Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom;
+            button.ContextMenu=menu;
+            foreach(Theme option in Enum.GetValues(typeof(Theme))){
+                var entry=new MenuItem{Header=labels[(int)option],IsChecked=choice==option};
+                entry.Click+=(_,e)=>{
+                    choice=option;
+                    try{if(!TestMode)Appearance.Save(option);}
+                    catch(Exception){MessageBox.Show(this,T("Theme applies to this session only.","Design gilt nur für diese Sitzung."));}
+                    Render();
+                };
+                menu.Items.Add(entry);
+            }
+        }
+
+        void Guide()
+        {
+            if(!(grid.SelectedItem is Item item) || !Matches(item,1))return;
+            var text=new TextBox{Text=UpdateGuide.Steps(item,German),IsReadOnly=true,TextWrapping=TextWrapping.Wrap,
+                VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Background=grid.Background,Foreground=Foreground,
+                FontSize=15,Padding=new Thickness(22),BorderThickness=new Thickness(0)};
+            var window=new Window{Owner=this,Title=T("How to update","Update-Anleitung"),Content=text,
+                Width=Math.Min(620,SystemParameters.WorkArea.Width),Height=Math.Min(440,SystemParameters.WorkArea.Height),
+                WindowStartupLocation=WindowStartupLocation.CenterOwner};
+            window.SourceInitialized+=(_,e)=>Appearance.Caption(new WindowInteropHelper(window).Handle,dark && !contrast);
+            window.ShowDialog();
+        }
+
+        void Render(bool? windowsDark=null)
+        {
+            var selected=grid.SelectedItem;
+            dark=Appearance.Dark(choice,windowsDark??Appearance.WindowsDark());
+            var hc=contrast=SystemParameters.HighContrast;
+            Appearance.Caption(new WindowInteropHelper(this).Handle,dark && !hc);
             Background=hc ? SystemColors.WindowBrush : ColorOf(dark?"#101928":"#F1F5FB");
             Foreground=hc ? SystemColors.WindowTextBrush : ColorOf(dark?"#EDF5FF":"#13294A");
             grid.Background=footer.Background=hc?Background:ColorOf(dark?"#1D2C41":"#FFFFFF");
@@ -171,7 +234,9 @@ namespace Pilot
                 timer.IsEnabled=!timer.IsEnabled; Render();
             }).ToolTip=T("Online while this window is open","Online bei geöffnetem Fenster");
             ActionButton(tools,T("Schedules","Zeitpläne"),Schedules);
-            ActionButton(tools,dark?T("Light","Hell"):T("Dark","Dunkel"),()=>{dark=!dark;Render();});
+            ThemePicker();
+            guidePanel.Children.Clear();
+            ActionButton(guidePanel,T("How to update","Update-Anleitung"),Guide,true);
             ActionButton(tools,German?"English":"Deutsch",()=>{German=!German;Render();});
             ActionButton(tools,T("History","Verlauf"),()=>History.Open(this));
             ActionButton(tools,T("More sources","Weitere Quellen"),async ()=>{
@@ -229,6 +294,7 @@ namespace Pilot
         void Describe()
         {
             var x=grid.SelectedItem as Item;
+            guidePanel.Visibility=x!=null && Matches(x,1)?Visibility.Visible:Visibility.Collapsed;
             details.Text=x==null?T("No matching entries.","Keine passenden Einträge."):
               x.Name+"   ·   "+x.Kind+"   ·   "+x.Scope+"   ·   "+x.Publisher+"\n"+
               (Matches(x,1)?"↑  "+(x.Feed==""?"WinGet":x.Feed)+"   ·   ":"")+x.Label+"   "+(German?x.ReasonDe:x.Reason)+"\n"+x.Id+"   "+x.Path;

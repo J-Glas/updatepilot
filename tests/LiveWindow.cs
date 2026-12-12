@@ -14,7 +14,7 @@ namespace Pilot
         internal static void Verify()
         {
             var elapsed=Stopwatch.StartNew();
-            var app=Assembly.LoadFrom(Path.GetFullPath("out/UpdatePilot.exe"));
+            var app=Assembly.LoadFrom(Path.GetFullPath("out/preview2/UpdatePilot.exe"));
             var window=(Window)Activator.CreateInstance(app.GetType("Pilot.Desktop",true));
             window.WindowStartupLocation=WindowStartupLocation.Manual;
             window.ShowActivated=false;

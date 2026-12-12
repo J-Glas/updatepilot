@@ -40,12 +40,34 @@ namespace Pilot
                 bool language=Desktop.German;
                 Click(6);
                 if(Desktop.German==language)throw new Exception("Language");
-                Click(5);
+                void Choose(Theme theme)
+                {
+                    var menu=((System.Windows.Controls.Button)buttons.Children[5]).ContextMenu;
+                    var entry=(System.Windows.Controls.MenuItem)menu.Items[(int)theme];
+                    entry.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.MenuItem.ClickEvent));
+                }
+                if(Appearance.Parse("invalid")!=Theme.System || Appearance.Parse("Dark")!=Theme.Dark)
+                    throw new Exception("Theme settings");
+                Choose(Theme.System);
+                win.RefreshTheme(false);
+                var light=win.Background.ToString();
+                win.RefreshTheme(true);
+                if(!SystemParameters.HighContrast && win.Background.ToString()==light)throw new Exception("System theme");
+                Choose(Theme.Light);
+                win.RefreshTheme(true);
+                if(win.Background.ToString()!=light)throw new Exception("Light override");
+                Choose(Theme.Dark);
+                win.RefreshTheme(false);
+                if(!SystemParameters.HighContrast && win.Background.ToString()==light)throw new Exception("Dark override");
+                var package=new Item{PackageId="Anomaly.OpenCode.Desktop"};
+                if(!UpdateGuide.Steps(package,true).Contains("--exact"))throw new Exception("Desktop guide");
+                package.PackageId="Other";
+                if(UpdateGuide.Steps(package,false).Contains("winget upgrade"))throw new Exception("Unexpected command");
                 Click(6);
                 if(Desktop.German!=language)throw new Exception("Language restore");
                 win.UpdateLayout();
                 var fixture=new System.Collections.Generic.List<Item>{
-                    new Item{Name="Example Editor",Version="1.2",Available="1.3",Source="WinGet",Status="Running",Reason="A process matches this app. Wait for it to finish."},
+                    new Item{PackageId="Google.Chrome.EXE",Name="Example Editor",Version="1.2",Available="1.3",Source="WinGet",Status="Running",Reason="A process matches this app. Wait for it to finish."},
                     new Item{Name="Example Browser",Version="2.1",Source="Registry",Status="Review"}
                 };
                 win.Display(fixture);
@@ -57,7 +79,7 @@ namespace Pilot
                 encoder.Frames.Add(BitmapFrame.Create(bitmap));
                 using(var file=File.Create("out/layout.png"))encoder.Save(file);
                 win.Close();
-                Console.WriteLine("PASS rechecks, outcomes, safety, inventory, filters and window layout");
+                Console.WriteLine("PASS themes, update guides, rechecks, outcomes, safety, inventory, filters and window layout");
                 if(args.Contains("--live")){
                     LiveWindow.Verify();
                     if(!Automation.Preview(false).Contains("SafeUpdates"))return 1;

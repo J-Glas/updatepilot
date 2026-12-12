@@ -1,10 +1,10 @@
 # UpdatePilot
 
-Private Windows 11 x64 monitor preview 0.1.0-preview.1. All rights reserved.
+Private Windows 11 x64 monitor preview 0.1.0-preview.2. All rights reserved.
 
-Run `pwsh -NoProfile -File build.ps1 -Test` from the repository root. Use Visual Studio Build Tools with Roslyn, .NET Framework 4.8 and PowerShell 7. Start `out/UpdatePilot.exe` as a standard user. The portable copy needs no setup.
+Run `pwsh -NoProfile -File build.ps1 -Test` from the repository root. Use Visual Studio Build Tools with Roslyn, .NET Framework 4.8 and PowerShell 7. Start `out/preview2/UpdatePilot.exe` as a standard user. The portable copy needs no setup.
 
-For a Start menu entry, run `out/UpdatePilotSetup.exe`. Keep that setup file. Remove the optional daily check before removal. Run the same setup again to remove the matching application. Setup rejects changed files and elevated sessions.
+For a Start menu entry, run `out/preview2/UpdatePilotSetup.exe`. Keep that setup file. Remove the optional daily check before removal. Run the same setup again to remove the matching application. Setup rejects changed files and elevated sessions.
 
 1. Inspect local registrations. Select a row to read the protection decision.
 2. Select **Check updates** for an online WinGet check. A local scan clears update data.
@@ -18,3 +18,7 @@ No third-party installer runs. No task is created during setup. Read [limitation
 Select **More sources** for an optional WinGet scan plus public GitHub releases for GitHub CLI and PowerShell and the Node.js version manifest. Results are same-major suggestions. Existing WinGet candidates take priority. Review channel and architecture before any manual action.
 
 Select **Hide to tray** to keep the monitor open. Right-click the tray icon for checks, deferred records, pauses or exit. Pauses cover both automatic schedules. Manual checks remain available. Resume from the tray. A hidden monitor can show one warning for consecutive incomplete scans. Close the app for the separate daily task to run.
+
+Select **Theme → System** to follow the Windows app mode. Light and Dark override it. Windows high contrast takes priority.
+
+Select **Check updates → Updates**. Select a row and then **How to update**. Read the protection reason first. Resolve pending restarts when work permits. The external update is manual. Check again afterwards. Close a running preview before opening another version.

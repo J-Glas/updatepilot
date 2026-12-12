@@ -6,3 +6,4 @@ Build and automated tests PASS. Live local window, online candidate detection an
 
 Simulated installer outcomes and isolated file setup PASS. Live third-party updates, real task changes, VM integration, complete accessibility and commercial readiness remain NOT VERIFIED. No host migration occurred.
 The optional GitHub and Node.js metadata checks passed live. Tray pause parsing passed offline tests. Interactive tray and task changes remain NOT VERIFIED.
+Preview 2 adds automatic Windows theme selection and per-package instructions. Live installer execution stays disabled.

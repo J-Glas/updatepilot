@@ -6,3 +6,4 @@ Checks store UTC time, registration count, candidate count, completion state and
 
 More sources uses fixed public requests to https://api.github.com/repos/cli/cli/releases/latest, https://api.github.com/repos/PowerShell/PowerShell/releases/latest and https://nodejs.org/dist/index.json. Each request discloses a network address and a product user agent. It contains no local application identifiers. Scheduled checks exclude these feeds.
 The tray writes a UTC pause deadline to `%LOCALAPPDATA%\UpdatePilot\paused`. Resume deletes the marker. Expired deadlines have no effect.
+The theme preference is stored in HKCU\Software\UpdatePilot as Theme. The System option reads the Windows app theme. No Windows appearance setting is changed.

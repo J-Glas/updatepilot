@@ -4,11 +4,12 @@ using System.Threading;
 using System.Windows;
 using System.Reflection;
 [assembly: AssemblyVersion("0.1.0.0")]
-[assembly: AssemblyInformationalVersion("0.1.0-preview.1")]
+[assembly: AssemblyInformationalVersion("0.1.0-preview.2")]
 namespace Pilot
 {
     internal sealed class Item
     {
+        public string PackageId {get;set;} = "";
         public string Feed {get;set;} = "";
         public string Name { get; set; } = "";
         public string Id { get; set; } = "";

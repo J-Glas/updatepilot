@@ -216,11 +216,12 @@ namespace Pilot
                 if (matches.Count == 1 && matches[0].Available == "")
                 {
                     matches[0].Available = available;
+                    matches[0].PackageId = g[4].Value;
                     continue;
                 }
                 string kind = Field("Installer Category").ToUpperInvariant();
                 items.Add(new Item {
-                    Id = g[4].Value, Name = g[3].Value, Version = version, Available = available,
+                    Id = g[4].Value, PackageId = g[4].Value, Name = g[3].Value, Version = version, Available = available,
                     Source = "WinGet", Scope = scope == "" ? "Unknown" : scope,
                     Kind = kind == "" ? "Unknown" : kind, Publisher = Field("Publisher"), Path = Field("Installed Location")
                 });

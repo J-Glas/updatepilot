@@ -9,7 +9,7 @@ using System.Web.Script.Serialization;
 
 namespace Pilot
 {
-    internal static class Releases
+    internal static class VendorMetadata
     {
         const string Cli="https://api.github.com/repos/cli/cli/releases/latest";
         const string Shell="https://api.github.com/repos/PowerShell/PowerShell/releases/latest";

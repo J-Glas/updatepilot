@@ -240,7 +240,7 @@ namespace Pilot
 
                         data.AddRange(extra);
                     }
-                    if(feeds)Releases.Check(data,errors.Add);
+                    if(feeds)VendorMetadata.Check(data,errors.Add);
                     Safety.Apply(data);
                     try {History.Record(data.Count,data.Count(x=>Matches(x,1)),errors.Count>0,web);}
                     catch(Exception){errors.Add(T("History unavailable","Verlauf nicht verfügbar"));}

@@ -28,7 +28,16 @@ namespace Pilot
             }
         }
 
-        internal static string Explanation(Decision decision,bool de)
+        internal static string RebootSource(RebootSignal signals,bool de)
+        {
+            string cbs=(signals&RebootSignal.Cbs)!=0 ?
+                T(de,"Component-Based Servicing (CBS: RebootPending)","Komponentenbasierte Wartung (CBS: RebootPending)") : "";
+            string update=(signals&RebootSignal.WindowsUpdate)!=0 ? "Windows Update (RebootRequired)" : "";
+            if(cbs=="" && update=="")return "";
+            return T(de,"Restart signal: ","Neustartsignal: ")+cbs+(cbs!="" && update!=""?", ":"")+update+".";
+        }
+
+        internal static string Explanation(Decision decision,bool de,RebootSignal rebootSignals=RebootSignal.None)
         {
             switch(decision)
             {
@@ -37,7 +46,8 @@ namespace Pilot
                 case Decision.DeferRunning:return T(de,"Save work, close this app and its background tasks normally, then retry.","Arbeit speichern, diese App und ihre Hintergrundaufgaben normal beenden und erneut versuchen.");
                 case Decision.DeferDependency:return T(de,"A dependent workload is active. Wait for it to finish.","Eine abhängige Aufgabe läuft. Warten Sie, bis sie abgeschlossen ist.");
                 case Decision.DeferBusy:return T(de,"An update is already being processed. Try again when it finishes.","Ein Update wird bereits verarbeitet. Danach erneut versuchen.");
-                case Decision.DeferRebootPending:return T(de,"This package is not cleared while Windows is waiting for a restart. Check it again after your next restart.","Dieses Paket ist bei ausstehendem Windows-Neustart nicht freigegeben. Nach dem nächsten Neustart erneut prüfen.");
+                case Decision.DeferRebootPending:return T(de,"This package is not cleared while Windows is waiting for a restart. Check it again after your next restart.","Dieses Paket ist bei ausstehendem Windows-Neustart nicht freigegeben. Nach dem nächsten Neustart erneut prüfen.")+
+                    (rebootSignals==RebootSignal.None?"":" "+RebootSource(rebootSignals,de));
                 case Decision.DeferMeteredNetwork:return T(de,"Use an unmetered connection for this update.","Für dieses Update eine nicht getaktete Verbindung verwenden.");
                 case Decision.DeferLowBattery:return T(de,"Connect your device to power and retry.","Gerät an den Strom anschließen und erneut versuchen.");
                 case Decision.DeferLowDiskSpace:return T(de,"There is not enough verified free space for this package.","Für dieses Paket ist nicht genügend freier Speicherplatz bestätigt.");
@@ -66,7 +76,7 @@ namespace Pilot
                 case UpdateDetail.ScopeMismatch:reason=Explanation(Decision.BlockScopeConflict,de);break;
                 case UpdateDetail.NoApplicableInstaller:reason=T(de,"WinGet found no applicable installer for the requested scope, type and architecture.","WinGet fand keinen passenden Installer für Bereich, Typ und Architektur.");break;
                 default:reason=result.Verified?T(de,"Target version verified.","Zielversion bestätigt."):
-                    result.Decision.HasValue?Explanation(result.Decision.Value,de):
+                    result.Decision.HasValue?Explanation(result.Decision.Value,de,result.RebootSignals):
                     result.State==UpdateState.Cancelled?T(de,"No installer was started.","Kein Installer wurde gestartet."):"";break;
             }
             string observed=result.ObservedVersion==""?T(de,"not verified","nicht bestätigt"):result.ObservedVersion;

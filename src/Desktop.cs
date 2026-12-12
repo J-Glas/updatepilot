@@ -338,9 +338,10 @@ namespace Pilot
         }
         void Summary()
         {
-            var restart=rows.Any(x=>x.RestartPending);
-            note.Text=(restart?T("↻  Windows restart pending. Save your work, restart when ready, then check again.",
-                "↻  Windows-Neustart ausstehend. Arbeit speichern, bei Gelegenheit neu starten und erneut prüfen.")+"\n":"")+
+            var restart=rows.Aggregate(RebootSignal.None,(signals,item)=>signals|item.RebootSignals);
+            note.Text=(restart!=RebootSignal.None?T("↻  Windows restart pending. Save your work, restart when ready, then check again.",
+                "↻  Windows-Neustart ausstehend. Arbeit speichern, bei Gelegenheit neu starten und erneut prüfen.")+
+                " "+UpdateText.RebootSource(restart,German)+"\n":"")+
                 T("◈  Manual updates require a reviewed installer profile. Checks never install.",
                   "◈  Manuelle Updates erfordern ein geprüftes Installerprofil. Prüfungen installieren nichts.")+"   ·   "+
                 (busy?T("Scanning…","Prüfung läuft…"):(online?"WinGet":T("Local inventory","Lokaler Bestand"))+"   "+(scanned==default?"":scanned.ToString("t")))+

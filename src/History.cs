@@ -39,10 +39,11 @@ namespace Pilot
         internal static string UpdateLine(ManualResult result)
         {
             var invariant=CultureInfo.InvariantCulture;
-            return string.Join("\t",DateTime.UtcNow.ToString("O",invariant),Safe(result.Package),Safe(result.OldVersion),
+            string line=string.Join("\t",DateTime.UtcNow.ToString("O",invariant),Safe(result.Package),Safe(result.OldVersion),
                 Safe(result.TargetVersion),Safe(result.ObservedVersion),result.State.ToString(),result.Detail.ToString(),
                 result.Decision?.ToString()??"",result.ExitCode?.ToString(invariant)??"",
                 ((long)result.Duration.TotalMilliseconds).ToString(invariant),result.Verified?"verified":"unverified");
+            return result.RebootSignals==RebootSignal.None ? line : line+"\t"+((int)result.RebootSignals).ToString(invariant);
         }
 
         internal static void RecordUpdate(ManualResult result)
@@ -55,7 +56,7 @@ namespace Pilot
         {
             var f=line.Split('\t');
             var invariant=CultureInfo.InvariantCulture;
-            if(f.Length!=11 || !DateTime.TryParseExact(f[0],"O",invariant,DateTimeStyles.RoundtripKind,out var stamp) ||
+            if((f.Length!=11 && f.Length!=12) || !DateTime.TryParseExact(f[0],"O",invariant,DateTimeStyles.RoundtripKind,out var stamp) ||
                 f.Skip(1).Take(4).Any(x=>x!="" && !ManualProfile.SafeToken(x)) ||
                 !Enum.TryParse(f[5],out UpdateState state) || !Enum.IsDefined(typeof(UpdateState),state) ||
                 !Enum.TryParse(f[6],out UpdateDetail detail) || !Enum.IsDefined(typeof(UpdateDetail),detail) ||
@@ -72,6 +73,12 @@ namespace Pilot
             {
                 if(!int.TryParse(f[8],NumberStyles.Integer,invariant,out var code))return null;
                 result.ExitCode=code;
+            }
+            if(f.Length==12)
+            {
+                if(result.Decision!=Decision.DeferRebootPending || !int.TryParse(f[11],NumberStyles.None,invariant,out var signals) ||
+                    signals<1 || (signals & ~(int)(RebootSignal.Cbs|RebootSignal.WindowsUpdate))!=0)return null;
+                result.RebootSignals=(RebootSignal)signals;
             }
             return stamp.ToLocalTime().ToString("g")+"  ·  "+result.Package+"\n"+UpdateText.Result(result,de);
         }

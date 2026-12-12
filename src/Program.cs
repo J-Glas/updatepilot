@@ -25,7 +25,8 @@ namespace Pilot
         public string Status { get; set; } = "";
         public string Reason { get; set; } = "";
         public string ReasonDe { get; set; } = "";
-        public bool RestartPending {get;set;}
+        public RebootSignal RebootSignals {get;set;}
+        public bool RestartPending => RebootSignals!=RebootSignal.None;
         public bool HasUpdate => !string.IsNullOrWhiteSpace(Available);
         public bool OnHold => HasUpdate && Status=="Deferred";
         public string Label

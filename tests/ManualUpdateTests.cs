@@ -133,7 +133,16 @@ namespace Pilot
                 Expect(fake.Calls==0 && result.Decision==decision,"final safety recheck: "+decision);
             }
             Deferred(f=>f.Host.Activity.Processes.Add(new Safety.Activity{Name="editorHOST.exe"}),Decision.DeferRunning);
-            Deferred(f=>f.Host.Activity.Reboot=true,Decision.DeferRebootPending);
+            foreach(var signal in new[]{RebootSignal.Cbs,RebootSignal.WindowsUpdate})
+            {
+                var rebootFake=new FakeWinGet(item);
+                var result=Execute(item,rebootFake,_=>{rebootFake.Host.Activity.RebootSignals=signal;return true;});
+                string key=signal==RebootSignal.Cbs?"RebootPending":"RebootRequired";
+                Expect(result.State==UpdateState.Deferred && result.Decision==Decision.DeferRebootPending &&
+                    result.RebootSignals==signal && rebootFake.Calls==0 &&
+                    UpdateText.Result(result,false).Contains(key) && UpdateText.Result(result,true).Contains(key) &&
+                    History.ParseUpdate(History.UpdateLine(result),false).Contains(key),"named restart signal after confirmation: "+signal);
+            }
             Deferred(f=>f.Host.Metered=true,Decision.DeferMeteredNetwork);
             Deferred(f=>f.Host.SpaceOk=false,Decision.DeferLowDiskSpace);
             Deferred(f=>f.Host.PowerOk=false,Decision.DeferLowBattery);

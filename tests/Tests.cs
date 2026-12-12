@@ -22,6 +22,8 @@ namespace Pilot
                 ReviewTests.Run();
                 VendorMetadataTests.Run();
                 InventoryTests.Run();
+                ManualUpdateTests.Run();
+                ManualUpdateTests.GuiAndScheduled();
                 var x=new Item{Name="Äpfel",Available="2"};
                 if(!Desktop.Matches(x,1)||Desktop.Matches(x,2)||!Desktop.Contains(x,"äpf"))throw new Exception("Filter");
                 if(Automation.OwnAction("other","--scheduled","pilot") || Automation.OwnAction("pilot","--install","pilot"))throw new Exception("Task identity");
@@ -70,11 +72,14 @@ namespace Pilot
                     new Item{PackageId="Google.Chrome.EXE",Name="Example Editor",Version="1.2",Available="1.3",Source="WinGet",Status="Running",Reason="A process matches this app. Wait for it to finish."},
                     new Item{Name="Example Browser",Version="2.1",Source="Registry",Status="Review"}
                 };
-                var snapshot=new Safety.Snapshot{Reboot=true};
+                var snapshot=new Safety.Snapshot{RebootSignals=RebootSignal.Cbs|RebootSignal.WindowsUpdate};
                 Safety.Evaluate(fixture,snapshot);
                 if(fixture.Count(i=>Desktop.Matches(i,4))!=1 || !fixture[0].Label.Contains(language?"Neustart":"Restart")
                    || fixture[1].OnHold)throw new Exception("Only real candidates can be deferred");
                 win.Display(fixture);
+                if(!panel.Children.OfType<System.Windows.Controls.TextBlock>().Any(text=>
+                    text.Text.Contains("CBS: RebootPending") && text.Text.Contains("Windows Update (RebootRequired)")))
+                    throw new Exception("Restart banner does not show both signals");
                 win.UpdateLayout();
                 win.Dispatcher.Invoke(()=>{},System.Windows.Threading.DispatcherPriority.ApplicationIdle);
                 var bitmap=new RenderTargetBitmap(1080,690,96,96,PixelFormats.Pbgra32);
@@ -82,11 +87,12 @@ namespace Pilot
                 var encoder=new PngBitmapEncoder();
                 encoder.Frames.Add(BitmapFrame.Create(bitmap));
                 using(var file=File.Create("out/layout.png"))encoder.Save(file);
-                snapshot.Reboot=false;
+                snapshot.RebootSignals=RebootSignal.None;
                 Safety.Evaluate(fixture,snapshot);
                 if(fixture.Any(i=>i.OnHold || i.RestartPending))throw new Exception("Stale restart warning");
                 win.Close();
                 Console.WriteLine("PASS themes, update guides, rechecks, outcomes, safety, inventory, filters and window layout");
+                Console.WriteLine("PASS fake WinGet manual updates, GUI safety, scheduled scan only and bilingual states");
                 if(args.Contains("--live")){
                     LiveWindow.Verify();
                     if(!Automation.Preview(false).Contains("SafeUpdates"))return 1;

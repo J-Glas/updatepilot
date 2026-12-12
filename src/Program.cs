@@ -10,6 +10,7 @@ namespace Pilot
     internal sealed class Item
     {
         public string PackageId {get;set;} = "";
+        public bool WinGetCandidate {get;set;}
         public string Feed {get;set;} = "";
         public string Name { get; set; } = "";
         public string Id { get; set; } = "";
@@ -24,7 +25,8 @@ namespace Pilot
         public string Status { get; set; } = "";
         public string Reason { get; set; } = "";
         public string ReasonDe { get; set; } = "";
-        public bool RestartPending {get;set;}
+        public RebootSignal RebootSignals {get;set;}
+        public bool RestartPending => RebootSignals!=RebootSignal.None;
         public bool HasUpdate => !string.IsNullOrWhiteSpace(Available);
         public bool OnHold => HasUpdate && Status=="Deferred";
         public string Label
@@ -43,6 +45,9 @@ namespace Pilot
     }
     internal static class Program
     {
+        internal static int Dispatch(string[] args, Func<int> desktop, Func<int> scheduled) =>
+            args.Length==0 ? desktop() : args.Length==1 && args[0]=="--scheduled" ? scheduled() : 3;
+
         public static List<Item> Scan(bool online, Action<string> warning)
         {
             var list = Inventory.Scan(online, warning);
@@ -56,9 +61,7 @@ namespace Pilot
             using(var gate = new Mutex(true, @"Local\UpdatePilot.Monitor.1", out bool first))
             {
                 if(!first) return 2;
-                if(args.Length != 0)
-                    return args.Length==1 && args[0]=="--scheduled" ? MonitorJob.Run() : 3;
-                return new Application().Run(new Desktop());
+                return Dispatch(args,()=>new Application().Run(new Desktop()),MonitorJob.Run);
             }
         }
     }

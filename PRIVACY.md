@@ -4,6 +4,8 @@ Registry, package and process observations remain in memory. WinGet can contact 
 
 Checks store UTC time, registration count, candidate count, completion state and local or online mode in `%LOCALAPPDATA%\UpdatePilot\checks.tsv`. The app clears the file on the next write after 64 KiB. History supports manual deletion and text export. Exported files remain under user control. Removal preserves history. The optional task contains the executable path and user identity.
 
+Manual update results use `%LOCALAPPDATA%\UpdatePilot\updates.tsv` for package ID, old, requested and observed versions, outcome, exit code and duration. No process names, paths or raw installer output are stored by UpdatePilot. The manual update history can be cleared separately and has no export. WinGet and third-party installers may maintain their own logs.
+
 More sources uses fixed public requests to https://api.github.com/repos/cli/cli/releases/latest, https://api.github.com/repos/PowerShell/PowerShell/releases/latest and https://nodejs.org/dist/index.json. Each request discloses a network address and a product user agent. It contains no local application identifiers. Scheduled checks exclude these feeds.
 The tray writes a UTC pause deadline to `%LOCALAPPDATA%\UpdatePilot\paused`. Resume deletes the marker. Expired deadlines have no effect.
 The theme preference is stored in HKCU\Software\UpdatePilot as Theme. The System option reads the Windows app theme. No Windows appearance setting is changed.

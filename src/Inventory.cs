@@ -18,6 +18,11 @@ namespace Pilot
 
         public static List<Item> Scan(bool online, Action<string> warning)
         {
+            return Scan(online,warning,out _);
+        }
+
+        internal static List<Item> Scan(bool online, Action<string> warning, out string cli)
+        {
             var items = new List<Item>();
             var failures = new HashSet<string>();
             foreach (RegistryHive hive in new[] { RegistryHive.LocalMachine, RegistryHive.CurrentUser })
@@ -26,7 +31,7 @@ namespace Pilot
                 try { ReadRegistry(items, hive, view, failures); }
                 catch (Exception) { failures.Add("Registry"); }
             }
-            string cli = null;
+            cli = null;
             try { ReadPackages(items, failures, ref cli); }
             catch (Exception) { failures.Add("MSIX"); }
             if (online)
@@ -164,10 +169,16 @@ namespace Pilot
         static string QueryUpdates(string cli)
         {
             if (string.IsNullOrEmpty(cli)) throw new FileNotFoundException();
-            if (!IsDefaultSource(ReadCli(cli, "source export --name winget --disable-interactivity")))
+            if (!TrustedWinGet(cli))
                 throw new InvalidDataException();
-            return ReadCli(cli, "list --upgrade-available --source winget --disable-interactivity --output-locale en-US --details");
+            return ReadUpdates(cli);
         }
+
+        internal static string ReadUpdates(string cli) =>
+            ReadCli(cli, "list --upgrade-available --source winget --disable-interactivity --output-locale en-US --details");
+
+        internal static bool TrustedWinGet(string cli) =>
+            !string.IsNullOrEmpty(cli) && IsDefaultSource(ReadCli(cli, "source export --name winget --disable-interactivity"));
 
         static string ReadCli(string cli, string arguments)
         {
@@ -210,18 +221,21 @@ namespace Pilot
                 string code = Field("Product Code");
                 string family = Field("Package Family Name");
                 var matches = items.Where(i => i.Version == version && (
-                    (family != "" && i.Kind == "MSIX" && i.Id == family) ||
-                    (code != "" && i.Source == "Registry" && i.Scope == scope &&
+                    (family != "" && i.Kind == "MSIX" && string.Equals(i.Id,family,StringComparison.OrdinalIgnoreCase) &&
+                        (scope=="" || string.Equals(i.Scope,scope,StringComparison.OrdinalIgnoreCase))) ||
+                    (code != "" && i.Source == "Registry" && string.Equals(i.Scope,scope,StringComparison.OrdinalIgnoreCase) &&
                         i.Id.EndsWith("/" + code, StringComparison.OrdinalIgnoreCase)))).ToList();
                 if (matches.Count == 1 && matches[0].Available == "")
                 {
                     matches[0].Available = available;
                     matches[0].PackageId = g[4].Value;
+                    matches[0].WinGetCandidate = true;
                     continue;
                 }
                 string kind = Field("Installer Category").ToUpperInvariant();
                 items.Add(new Item {
                     Id = g[4].Value, PackageId = g[4].Value, Name = g[3].Value, Version = version, Available = available,
+                    WinGetCandidate = true,
                     Source = "WinGet", Scope = scope == "" ? "Unknown" : scope,
                     Kind = kind == "" ? "Unknown" : kind, Publisher = Field("Publisher"), Path = Field("Installed Location")
                 });

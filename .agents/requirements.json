@@ -63,7 +63,7 @@
       "status": "NOT_STARTED",
       "verificationMethod": "AUTOMATED_TEST",
       "evidence": [],
-      "tasks": [],
+      "tasks": ["TASK-PILOT-008"],
       "blockers": []
     },
     {

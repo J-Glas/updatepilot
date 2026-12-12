@@ -21,6 +21,12 @@ namespace Pilot
             public readonly List<Activity> Processes = new List<Activity>();
             public readonly HashSet<uint> Services = new HashSet<uint>();
             public bool Partial, Reboot;
+
+            internal void AddProcess(Activity process)
+            {
+                Processes.Add(process);
+                if(process.Name.Length==0 && process.Path.Length==0)Partial=true;
+            }
         }
 
         private static void Read(string query, Action<ManagementObject> visit)
@@ -42,6 +48,11 @@ namespace Pilot
 
         public static void Apply(List<Item> items)
         {
+            Evaluate(items, Capture());
+        }
+
+        internal static Snapshot Capture()
+        {
             var state = new Snapshot();
             try
             {
@@ -54,13 +65,14 @@ namespace Pilot
                         Name = (string)row["Name"] ?? "",
                         Path = (string)row["ExecutablePath"] ?? ""
                     };
-                    state.Processes.Add(process);
-                    if (process.Path.Length == 0) state.Partial = true;
+                    state.AddProcess(process);
                 });
                 Read("SELECT ProcessId FROM Win32_Service WHERE State = 'Running'",
                     row => state.Services.Add((uint)row["ProcessId"]));
                 state.Reboot = Pending(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending")
                     || Pending(@"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired");
+                using(var session=Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Session Manager"))
+                    state.Reboot |= ((session?.GetValue("PendingFileRenameOperations") as string[])?.Length ?? 0)>0;
             }
             catch (Exception e) when (e is ManagementException || e is COMException ||
                 e is UnauthorizedAccessException || e is System.Security.SecurityException ||
@@ -68,12 +80,13 @@ namespace Pilot
             {
                 state.Partial = true;
             }
-            Evaluate(items, state);
+            return state;
         }
 
         private static bool Is(Item item, string label, string package)
         {
-            return item.Id.Equals(package, StringComparison.OrdinalIgnoreCase)
+            return item.PackageId.Equals(package, StringComparison.OrdinalIgnoreCase)
+                || item.Id.Equals(package, StringComparison.OrdinalIgnoreCase)
                 || item.Id.StartsWith(package + "_", StringComparison.OrdinalIgnoreCase)
                 || item.Name.Equals(label, StringComparison.OrdinalIgnoreCase)
                 || item.Name.StartsWith(label + " ", StringComparison.OrdinalIgnoreCase);
@@ -100,6 +113,12 @@ namespace Pilot
             if (Is(item, "Windows Terminal", "Microsoft.WindowsTerminal")) yield return "WindowsTerminal";
             if (Is(item, "Microsoft Visual Studio Code", "Microsoft.VisualStudioCode")) yield return "Code";
             if (Is(item, "Google Chrome", "Google.Chrome")) yield return "chrome";
+            if (Is(item, "Microsoft Teams", "Microsoft.Teams")) yield return "ms-teams";
+            if (Is(item, "OpenCode", "Anomaly.OpenCode.Desktop"))
+            {
+                yield return "opencode";
+                yield return "opencode-desktop";
+            }
             if (Is(item, "Mozilla Firefox", "Mozilla.Firefox")) yield return "firefox";
             if (Is(item, "Microsoft Edge", "Microsoft.Edge")) yield return "msedge";
             if (Is(item, "Microsoft OneDrive", "Microsoft.OneDrive")) yield return "OneDrive";
@@ -120,29 +139,47 @@ namespace Pilot
             item.ReasonDe = de;
         }
 
+        static List<Activity> Running(Item item, Snapshot state, IEnumerable<string> profileNames)
+        {
+            var names = new HashSet<string>(Aliases(item).Concat(profileNames).Select(n => n + ".exe"), StringComparer.OrdinalIgnoreCase);
+            string folder = item.Path.Trim().TrimEnd('\\') + "\\";
+            return state.Processes.Where(p => names.Contains(p.Name) ||
+                (folder.Length > 3 && p.Path.StartsWith(folder, StringComparison.OrdinalIgnoreCase))).ToList();
+        }
+
+        internal static bool IsRunning(Item item, Snapshot state, IEnumerable<string> profileNames) =>
+            Running(item,state,profileNames).Count>0;
+
+        internal static bool NeedsMaintenance(Item item) => Is(item, "Ollama", "Ollama.Ollama");
+
+        static bool MixedShell(IEnumerable<Item> items) => items.Any(i => Shell(i) && i.Kind == "MSIX")
+                && items.Any(i => Shell(i) && i.Scope == "Machine" && i.Kind != "MSIX");
+
+        static bool MachineWordCraft(Item item) => Is(item, "WordCraft", "ArtCraft.WordCraft") &&
+            item.Scope.Equals("Machine",StringComparison.OrdinalIgnoreCase);
+
+        internal static bool ScopeConflict(Item item,IEnumerable<Item> items,bool reviewedAllUsers) =>
+            (Shell(item) && MixedShell(items)) || (MachineWordCraft(item) && !reviewedAllUsers);
+
         internal static void Evaluate(List<Item> items, Snapshot state)
         {
-            bool mixedShell = items.Any(i => Shell(i) && i.Kind == "MSIX")
-                && items.Any(i => Shell(i) && i.Scope == "Machine" && i.Kind != "MSIX");
+            bool mixedShell=MixedShell(items);
             var parents = new HashSet<uint>(state.Processes.Select(p => p.Parent));
             foreach (var item in items)
             {
                 item.RestartPending=state.Reboot;
-                var names = new HashSet<string>(Aliases(item).Select(n => n + ".exe"), StringComparer.OrdinalIgnoreCase);
-                string folder = item.Path.Trim().TrimEnd('\\') + "\\";
-                var matches = state.Processes.Where(p => names.Contains(p.Name) ||
-                    (folder.Length > 3 && p.Path.StartsWith(folder, StringComparison.OrdinalIgnoreCase))).ToList();
+                var matches = Running(item,state,Array.Empty<string>());
                 if (mixedShell && Shell(item))
                     Mark(item, "Conflict",
                         "PowerShell has both a machine registration and an MSIX registration. Check which one you use. Keep both until review.",
                         "PowerShell ist systemweit und als MSIX registriert. Prüfen Sie, welche Version Sie nutzen. Behalten Sie bis dahin beide.");
-                else if (Is(item, "WordCraft", "ArtCraft.WordCraft") && item.Scope == "Machine")
+                else if (MachineWordCraft(item))
                     Mark(item, "Conflict",
                         "WordCraft is installed for all users. Check the MSI scope and ALLUSERS=1 before an update. Error 1603 alone does not prove a scope error.",
                         "WordCraft ist für alle Benutzer installiert. Prüfen Sie den MSI-Geltungsbereich und ALLUSERS=1. Fehler 1603 allein belegt keinen Konflikt.");
                 else if (matches.Count > 0)
                 {
-                    if (Is(item, "Ollama", "Ollama.Ollama"))
+                    if (NeedsMaintenance(item))
                         Mark(item, "Running", "Ollama may be running a model. Wait for approved maintenance.",
                             "Ollama führt möglicherweise ein Modell aus. Warten Sie auf eine genehmigte Wartung.");
                     else if (matches.Any(p => state.Services.Contains(p.Id)))
@@ -158,7 +195,7 @@ namespace Pilot
                 else if (state.Reboot)
                     Mark(item, "Deferred", "Windows reports a pending restart. Check again after your next restart.",
                         "Windows meldet einen ausstehenden Neustart. Prüfen Sie nach dem nächsten Neustart erneut.");
-                else if (Is(item, "Ollama", "Ollama.Ollama"))
+                else if (NeedsMaintenance(item))
                     Mark(item, "Deferred", "Ollama needs approved maintenance to protect model workloads.",
                         "Zum Schutz laufender Modelle benötigt Ollama eine genehmigte Wartung.");
                 else if (string.IsNullOrWhiteSpace(item.Version) || item.Version.Equals("Unknown", StringComparison.OrdinalIgnoreCase))

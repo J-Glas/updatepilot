@@ -43,6 +43,7 @@ namespace Pilot
             root.Children.Add(view);
         }
 
+        internal bool TestMode {get;set;}
         public Desktop()
         {
             Title="UpdatePilot";
@@ -66,19 +67,59 @@ namespace Pilot
             grid.SelectionChanged+=(_,e)=>Describe();
             timer.Tick+=async (_,e)=>await Scan(true);
             Render();
-            Loaded+=async (_,e)=>await Scan(false);
+            Loaded+=async (_,e)=>{if(!TestMode)await Scan(false);};
         }
 
+        static readonly ControlTemplate Rounded=(ControlTemplate)System.Windows.Markup.XamlReader.Parse(@"
+          <ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='Button'>
+            <Border CornerRadius='7' Background='{TemplateBinding Background}' BorderBrush='{TemplateBinding BorderBrush}'
+                BorderThickness='2' Padding='{TemplateBinding Padding}'>
+              <ContentPresenter HorizontalAlignment='Center' VerticalAlignment='Center'/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property='IsMouseOver' Value='True'><Setter Property='BorderBrush' Value='#419CF4'/></Trigger>
+              <Trigger Property='IsKeyboardFocused' Value='True'><Setter Property='BorderBrush' Value='#F49432'/></Trigger>
+              <Trigger Property='IsPressed' Value='True'><Setter Property='Opacity' Value='0.7'/></Trigger>
+              <Trigger Property='IsEnabled' Value='False'><Setter Property='Opacity' Value='0.62'/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>");
         Button ActionButton(Panel panel,string title,Action click,bool primary=false)
         {
-            var b=new Button {Content=title,Padding=new Thickness(12,7,12,7),
+            var b=new Button {Content=title,Padding=new Thickness(11,6,11,6),
                 Margin=new Thickness(0,0,8,8),BorderThickness=new Thickness(0)};
+            if(!SystemParameters.HighContrast)
+            {
+                b.Template=Rounded;
+                b.Background=dark?ColorOf("#22344D"):Brushes.White;
+                b.Foreground=Foreground;
+                b.BorderBrush=Brushes.Transparent;
+                b.FontWeight=FontWeights.SemiBold;
+            }
             if(primary) {b.Background=Accent; b.Foreground=SystemParameters.HighContrast ? SystemColors.HighlightTextBrush : Brushes.White;}
             b.Click+=(_,e)=>click();
             panel.Children.Add(b);
             return b;
         }
 
+        async void Schedules()
+        {
+            try
+            {
+                var preview=await Task.Run(()=>Automation.Preview(German));
+                MessageBox.Show(this,preview,T("Migration preview","Migrationsvorschau"));
+                int state=await Task.Run(()=>Automation.State());
+                string action=state==0?T("Create a daily WinGet check at 10 AM starting tomorrow?","Ab morgen täglich um 10 Uhr mit WinGet prüfen?"):
+                    state==1?T("Pause the daily check?","Tägliche Prüfung pausieren?"):T("Resume the daily check?","Tägliche Prüfung fortsetzen?");
+                string hint=T("Only while signed in. Close UpdatePilot before the check. Keep the executable in place. No installations.",
+                    "Nur bei Anmeldung. UpdatePilot vorher schließen. Programmdatei am selben Ort lassen. Keine Installationen.");
+                if(state>0)hint+=T("\nChoose No to remove the task. Cancel keeps it unchanged.","\nNein entfernt die Aufgabe. Abbrechen behält die Aufgabe bei.");
+                var result=MessageBox.Show(this,action+"\n\n"+hint,"UpdatePilot",MessageBoxButton.YesNoCancel,MessageBoxImage.Question,MessageBoxResult.Cancel);
+                if(result==MessageBoxResult.Cancel || state==0 && result==MessageBoxResult.No)return;
+                await Task.Run(()=>Automation.Change(state,result==MessageBoxResult.No));
+                MessageBox.Show(this,T("Schedule changed.","Zeitplan geändert."));
+            }
+            catch(Exception){MessageBox.Show(this,T("Cannot verify or change the schedule. Check Task Scheduler.","Zeitplan nicht prüfbar oder änderbar. Aufgabenplanung prüfen."));}
+        }
         void Render()
         {
             var hc=SystemParameters.HighContrast;
@@ -86,10 +127,15 @@ namespace Pilot
             Foreground=hc ? SystemColors.WindowTextBrush : ColorOf(dark?"#EDF5FF":"#13294A");
             grid.Background=footer.Background=hc?Background:ColorOf(dark?"#1D2C41":"#FFFFFF");
             grid.Foreground=Foreground;
+            root.Background=Background;
+            grid.RowBackground=grid.Background;
+            search.Background=grid.Background;search.Foreground=Foreground;
+            search.CaretBrush=Foreground;
             grid.AlternatingRowBackground=hc?Background:ColorOf(dark?"#22334C":"#F7FAFF");
             var header=new Style(typeof(System.Windows.Controls.Primitives.DataGridColumnHeader));
             header.Setters.Add(new Setter(Control.BackgroundProperty,Background));
             header.Setters.Add(new Setter(Control.ForegroundProperty,Foreground));
+            header.Setters.Add(new Setter(Control.PaddingProperty,new Thickness(9,0,0,0)));
             header.Setters.Add(new Setter(Control.FontWeightProperty,FontWeights.SemiBold));
             grid.ColumnHeaderStyle=header;
             tools.Children.Clear();
@@ -111,13 +157,18 @@ namespace Pilot
             ActionButton(tools,timer.IsEnabled?T("Pause checks","Prüfung pausieren"):T("Check every 6 h","Alle 6 Std. prüfen"),()=>{
                 timer.IsEnabled=!timer.IsEnabled; Render();
             }).ToolTip=T("Online while this window is open","Online bei geöffnetem Fenster");
+            ActionButton(tools,T("Schedules","Zeitpläne"),Schedules);
             ActionButton(tools,dark?T("Light","Hell"):T("Dark","Dunkel"),()=>{dark=!dark;Render();});
             ActionButton(tools,German?"English":"Deutsch",()=>{German=!German;Render();});
             AutomationProperties.SetName(search,T("Search registrations","Einträge suchen"));
             AutomationProperties.SetName(grid,T("Software inventory","Softwarebestand"));
             grid.Columns.Clear();
             void Column(string title,string field,int width) {
-                grid.Columns.Add(new DataGridTextColumn {Header=title, Binding=new Binding(field),
+                var style=new Style(typeof(TextBlock));
+                style.Setters.Add(new Setter(FrameworkElement.VerticalAlignmentProperty,VerticalAlignment.Center));
+                style.Setters.Add(new Setter(FrameworkElement.MarginProperty,new Thickness(9,0,4,0)));
+                style.Setters.Add(new Setter(TextBlock.TextTrimmingProperty,TextTrimming.CharacterEllipsis));
+                grid.Columns.Add(new DataGridTextColumn {Header=title, ElementStyle=style, Binding=new Binding(field),
                     Width=new DataGridLength(width,DataGridLengthUnitType.Star),MinWidth=105});
             }
             Column(T("Application","Anwendung"),"Name",30);
@@ -143,6 +194,10 @@ namespace Pilot
            || k==2 && x.Status=="Running" || k==3 && x.Status=="Conflict" || k==4 && x.Status=="Deferred";
         internal static bool Contains(Item x,string term) =>
            (x.Name+" "+x.Id+" "+x.Publisher+" "+x.Source).IndexOf(term.Trim(),StringComparison.CurrentCultureIgnoreCase)>=0;
+        internal void Display(List<Item> list)
+        {
+            rows=list; Filters(); Filter(); Summary();
+        }
         void Filter()
         {
             grid.ItemsSource=rows.Where(x=>Matches(x,mode)&&Contains(x,search.Text))
@@ -160,7 +215,7 @@ namespace Pilot
         void Summary()
         {
             note.Text=T("◈  Monitor only   ·   No installation","◈  Nur überwachen   ·   Keine Installation")+"   ·   "+
-                (busy?T("Scanning…","Prüfung läuft…"):(online?"WinGet":T("Local inventory","Lokaler Bestand"))+"   "+scanned.ToString("t"))+
+                (busy?T("Scanning…","Prüfung läuft…"):(online?"WinGet":T("Local inventory","Lokaler Bestand"))+"   "+(scanned==default?"":scanned.ToString("t")))+
                 (timer.IsEnabled?T("   ·   Every 6 h while open","   ·   Alle 6 Std. bei geöffnetem Fenster"):"")+
                 (warnings.Length==0?"":T("   ⚠  Incomplete scan — ","   ⚠  Unvollständig — ")+string.Join(", ",warnings));
         }
@@ -172,19 +227,20 @@ namespace Pilot
             try
             {
                 rows=await Task.Run(()=>{
-                    var data=Program.Scan(web,errors.Add);
+                    var data=Inventory.Scan(web,errors.Add);
                     if(folder!=""){
-                        var extra=Inventory.Portable(folder).ToList();
-                        Safety.Apply(extra);
+                        var extra=Inventory.Portable(folder);
+
                         data.AddRange(extra);
                     }
+                    Safety.Apply(data);
                     return data;
                 });
                 online=web; scanned=DateTime.Now;
                 if(!web && mode==1)mode=0;
             }
             catch(Exception){errors.Add(T("Scan failed. Check access and retry.","Prüfung fehlgeschlagen. Zugriff prüfen und erneut versuchen."));}
-            finally {warnings=errors.Distinct().ToArray(); busy=false;tools.IsEnabled=true;Filters();Filter();Summary();}
+            finally {warnings=errors.Distinct().ToArray(); busy=false;tools.IsEnabled=true;Display(rows);}
         }
     }
 }

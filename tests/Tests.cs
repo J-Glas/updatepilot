@@ -17,7 +17,8 @@ namespace Pilot
                 InventoryTests.Run();
                 var x=new Item{Name="Äpfel",Available="2"};
                 if(!Desktop.Matches(x,1)||Desktop.Matches(x,2)||!Desktop.Contains(x,"äpf"))throw new Exception("Filter");
-                var win=new Desktop();
+                if(Automation.OwnAction("other","--scheduled","pilot") || Automation.OwnAction("pilot","--install","pilot"))throw new Exception("Task identity");
+                var win=new Desktop { TestMode=true };
                 win.WindowStartupLocation=WindowStartupLocation.Manual;
                 win.Left=-20000;
                 win.ShowActivated=false;
@@ -26,9 +27,32 @@ namespace Pilot
                 win.Arrange(new Rect(0,0,1080,690));
                 win.UpdateLayout();
                 if(win.ActualWidth<660)throw new Exception("Layout");
+                var panel=(System.Windows.Controls.DockPanel)win.Content;
+                var buttons=(System.Windows.Controls.WrapPanel)panel.Children[1];
+                void Click(int index) => ((System.Windows.Controls.Button)buttons.Children[index]).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                bool language=Desktop.German;
+                Click(6);
+                if(Desktop.German==language)throw new Exception("Language");
+                Click(5);
+                Click(6);
+                if(Desktop.German!=language)throw new Exception("Language restore");
+                win.UpdateLayout();
+                var fixture=new System.Collections.Generic.List<Item>{
+                    new Item{Name="Example Editor",Version="1.2",Available="1.3",Source="WinGet",Status="Running",Reason="A process matches this app. Wait for it to finish."},
+                    new Item{Name="Example Browser",Version="2.1",Source="Registry",Status="Review"}
+                };
+                win.Display(fixture);
+                win.UpdateLayout();
+                win.Dispatcher.Invoke(()=>{},System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                var bitmap=new RenderTargetBitmap(1080,690,96,96,PixelFormats.Pbgra32);
+                bitmap.Render(panel);
+                var encoder=new PngBitmapEncoder();
+                encoder.Frames.Add(BitmapFrame.Create(bitmap));
+                using(var file=File.Create("out/layout.png"))encoder.Save(file);
                 win.Close();
                 Console.WriteLine("PASS safety, inventory, filters and window layout");
                 if(args.Contains("--live")){
+                    if(!Automation.Preview(false).Contains("SafeUpdates"))return 1;
                     var list=Program.Scan(true,w=>Console.WriteLine("Warning "+w));
                     Console.WriteLine($"Entries {list.Count}, updates {list.Count(i=>Desktop.Matches(i,1))}, active {list.Count(i=>Desktop.Matches(i,2))}");
                     if(list.Count==0 || list.Any(i=>string.IsNullOrEmpty(i.Reason)))return 1;

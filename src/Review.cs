@@ -53,6 +53,14 @@ namespace Pilot
             if(!e.ScopeMatches)return Decision.BlockScopeConflict;
             if(!e.UpgradeVerified || e.Version==e.Target)return Decision.BlockVersionConflict;
             if(!e.ProfileVerified)return Decision.BlockUnknownInstaller;
+            var restriction=CheckRestrictions(e);
+            if(restriction.HasValue)return restriction.Value;
+            if(e.Automatic)return Decision.AllowAutomatic;
+            return e.Confirmed ? Decision.AllowManual : Decision.RequireConfirmation;
+        }
+
+        internal static Decision? CheckRestrictions(Evidence e)
+        {
             if(!e.Allowed)return Decision.BlockPolicy;
             if(e.Running)return Decision.DeferRunning;
             if(e.Dependency)return Decision.DeferDependency;
@@ -62,8 +70,7 @@ namespace Pilot
             if(!e.PowerOk)return Decision.DeferLowBattery;
             if(!e.SpaceOk)return Decision.DeferLowDiskSpace;
             if(!e.WindowOpen)return Decision.RequireMaintenance;
-            if(e.Automatic)return Decision.AllowAutomatic;
-            return e.Confirmed ? Decision.AllowManual : Decision.RequireConfirmation;
+            return null;
         }
 
         internal static Decision Recheck(Evidence original,Evidence current)

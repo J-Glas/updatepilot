@@ -22,6 +22,8 @@ namespace Pilot
                 ReviewTests.Run();
                 VendorMetadataTests.Run();
                 InventoryTests.Run();
+                ManualUpdateTests.Run();
+                ManualUpdateTests.GuiAndScheduled();
                 var x=new Item{Name="Äpfel",Available="2"};
                 if(!Desktop.Matches(x,1)||Desktop.Matches(x,2)||!Desktop.Contains(x,"äpf"))throw new Exception("Filter");
                 if(Automation.OwnAction("other","--scheduled","pilot") || Automation.OwnAction("pilot","--install","pilot"))throw new Exception("Task identity");
@@ -87,6 +89,7 @@ namespace Pilot
                 if(fixture.Any(i=>i.OnHold || i.RestartPending))throw new Exception("Stale restart warning");
                 win.Close();
                 Console.WriteLine("PASS themes, update guides, rechecks, outcomes, safety, inventory, filters and window layout");
+                Console.WriteLine("PASS fake WinGet manual updates, GUI safety, scheduled scan only and bilingual states");
                 if(args.Contains("--live")){
                     LiveWindow.Verify();
                     if(!Automation.Preview(false).Contains("SafeUpdates"))return 1;

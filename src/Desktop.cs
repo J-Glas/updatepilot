@@ -19,6 +19,9 @@ namespace Pilot
         internal static bool German = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="de";
         static string T(string en,string de) => German ? de : en;
         bool dark, busy, online, notified;
+        bool updating;
+        readonly ManualUpdates manualUpdates;
+        Button updateNow;
         Tray tray;
         Theme choice=Appearance.Load();
         bool contrast;
@@ -32,7 +35,7 @@ namespace Pilot
         readonly TextBlock details = new TextBlock {TextWrapping=TextWrapping.Wrap, LineHeight=23};
         readonly DataGrid grid = new DataGrid {
             AutoGenerateColumns=false, IsReadOnly=true, CanUserReorderColumns=true,
-            SelectionMode=DataGridSelectionMode.Single, HeadersVisibility=DataGridHeadersVisibility.Column,
+            SelectionMode=DataGridSelectionMode.Extended, HeadersVisibility=DataGridHeadersVisibility.Column,
             BorderThickness=new Thickness(0), GridLinesVisibility=DataGridGridLinesVisibility.None,
             RowHeight=37,ColumnHeaderHeight=38,EnableRowVirtualization=true
         };
@@ -51,8 +54,11 @@ namespace Pilot
         }
 
         internal bool TestMode {get;set;}
-        public Desktop()
+        public Desktop() : this(ManualUpdates.Create()) {}
+
+        internal Desktop(ManualUpdates manualUpdates)
         {
+            this.manualUpdates=manualUpdates;
             Title="UpdatePilot";
             Width=Math.Min(1150,SystemParameters.WorkArea.Width);
             Height=Math.Min(750,SystemParameters.WorkArea.Height);
@@ -193,6 +199,22 @@ namespace Pilot
             window.ShowDialog();
         }
 
+        internal ManualQueue SelectedUpdates()
+        {
+            var selected=grid.SelectedItems.Cast<Item>().Where(x=>x.HasUpdate).ToList();
+            return busy || updating || selected.Count==0 ? null : new ManualQueue(this,selected,manualUpdates);
+        }
+
+        async void UpdateSelected()
+        {
+            var queue=SelectedUpdates();
+            if(queue==null)return;
+            updating=true;
+            try{queue.ShowDialog();}
+            finally{updating=false;}
+            if(queue.InstallAttempted)await Scan(true);
+        }
+
         void Render(bool? windowsDark=null)
         {
             var selected=grid.SelectedItem;
@@ -236,7 +258,8 @@ namespace Pilot
             ActionButton(tools,T("Schedules","Zeitpläne"),Schedules);
             ThemePicker();
             guidePanel.Children.Clear();
-            ActionButton(guidePanel,T("How to update","Update-Anleitung"),Guide,true);
+            updateNow=ActionButton(guidePanel,T("Update now","Jetzt aktualisieren"),UpdateSelected,true);
+            ActionButton(guidePanel,T("How to update","Update-Anleitung"),Guide);
             ActionButton(tools,German?"English":"Deutsch",()=>{German=!German;Render();});
             ActionButton(tools,T("History","Verlauf"),()=>History.Open(this));
             ActionButton(tools,T("More sources","Weitere Quellen"),async ()=>{
@@ -295,7 +318,9 @@ namespace Pilot
         void Describe()
         {
             var x=grid.SelectedItem as Item;
-            guidePanel.Visibility=x!=null && Matches(x,1)?Visibility.Visible:Visibility.Collapsed;
+            bool hasSelection=grid.SelectedItems.Cast<Item>().Any(item=>item.HasUpdate);
+            guidePanel.Visibility=hasSelection?Visibility.Visible:Visibility.Collapsed;
+            if(updateNow!=null)updateNow.IsEnabled=hasSelection && !busy && !updating;
             string reason=x==null?"":German?x.ReasonDe:x.Reason;
             if(x!=null && !x.HasUpdate && (x.Status=="Deferred" || x.Status=="Review"))
                 reason=online?T("No update reported in this scan.","Bei dieser Prüfung wurde kein Update gemeldet."):
@@ -309,16 +334,16 @@ namespace Pilot
             var restart=rows.Any(x=>x.RestartPending);
             note.Text=(restart?T("↻  Windows restart pending. Save your work, restart when ready, then check again.",
                 "↻  Windows-Neustart ausstehend. Arbeit speichern, bei Gelegenheit neu starten und erneut prüfen.")+"\n":"")+
-                T("◈  Manual updates only. This preview cannot install software.",
-                  "◈  Nur manuelle Updates. Diese Vorschau kann keine Software installieren.")+"   ·   "+
+                T("◈  Manual updates require a reviewed installer profile. Checks never install.",
+                  "◈  Manuelle Updates erfordern ein geprüftes Installerprofil. Prüfungen installieren nichts.")+"   ·   "+
                 (busy?T("Scanning…","Prüfung läuft…"):(online?"WinGet":T("Local inventory","Lokaler Bestand"))+"   "+(scanned==default?"":scanned.ToString("t")))+
                 (Pause.Current()?T("   Ⅱ  Automation paused","   Ⅱ  Automatik pausiert"):timer.IsEnabled?T("   ·   Every 6 h while open","   ·   Alle 6 Std. bei geöffnetem Fenster"):"")+
                 (warnings.Length==0?"":T("   ⚠  Incomplete scan — ","   ⚠  Unvollständig — ")+string.Join(", ",warnings));
         }
         async Task Scan(bool web,bool feeds=false)
         {
-            if(busy)return;
-            busy=true; tools.IsEnabled=false; Summary();
+            if(busy || updating)return;
+            busy=true; tools.IsEnabled=false; Describe(); Summary();
             var errors=new List<string>();
             try
             {

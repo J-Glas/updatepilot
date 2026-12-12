@@ -1,3 +1,7 @@
+# Unreleased
+
+Add a bilingual manual WinGet update queue with per-package confirmation, a fresh safety check, exact scoped handoff, post-install inventory verification, and local results. Fix case-insensitive Teams registration matching and avoid marking process inspection incomplete solely because an unrelated process has no path. The catalog ships no independently reviewed profiles: production updates remain blocked, and Windows verification with fake WinGet is pending.
+
 # 0.1.0-preview.3
 
 Show the reason for a pending restart. Exclude registrations without an available version from the deferred count.

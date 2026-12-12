@@ -13,7 +13,10 @@ namespace Pilot
         {
             try
             {
+                if(History.Parse("invalid")!=null || History.Parse("2026-12-12T12:00:00.0000000Z\t2\t1\tchecked\tonline")==null)
+                    throw new Exception("History validation");
                 SafetyTests.Run();
+                ReviewTests.Run();
                 InventoryTests.Run();
                 var x=new Item{Name="Äpfel",Available="2"};
                 if(!Desktop.Matches(x,1)||Desktop.Matches(x,2)||!Desktop.Contains(x,"äpf"))throw new Exception("Filter");
@@ -50,8 +53,9 @@ namespace Pilot
                 encoder.Frames.Add(BitmapFrame.Create(bitmap));
                 using(var file=File.Create("out/layout.png"))encoder.Save(file);
                 win.Close();
-                Console.WriteLine("PASS safety, inventory, filters and window layout");
+                Console.WriteLine("PASS rechecks, outcomes, safety, inventory, filters and window layout");
                 if(args.Contains("--live")){
+                    LiveWindow.Verify();
                     if(!Automation.Preview(false).Contains("SafeUpdates"))return 1;
                     var list=Program.Scan(true,w=>Console.WriteLine("Warning "+w));
                     Console.WriteLine($"Entries {list.Count}, updates {list.Count(i=>Desktop.Matches(i,1))}, active {list.Count(i=>Desktop.Matches(i,2))}");
@@ -63,4 +67,3 @@ namespace Pilot
         }
     }
 }
-

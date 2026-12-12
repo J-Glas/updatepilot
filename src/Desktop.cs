@@ -160,6 +160,7 @@ namespace Pilot
             ActionButton(tools,T("Schedules","Zeitpläne"),Schedules);
             ActionButton(tools,dark?T("Light","Hell"):T("Dark","Dunkel"),()=>{dark=!dark;Render();});
             ActionButton(tools,German?"English":"Deutsch",()=>{German=!German;Render();});
+            ActionButton(tools,T("History","Verlauf"),()=>History.Open(this));
             AutomationProperties.SetName(search,T("Search registrations","Einträge suchen"));
             AutomationProperties.SetName(grid,T("Software inventory","Softwarebestand"));
             grid.Columns.Clear();
@@ -234,6 +235,8 @@ namespace Pilot
                         data.AddRange(extra);
                     }
                     Safety.Apply(data);
+                    try {History.Record(data.Count,data.Count(x=>Matches(x,1)),errors.Count>0,web);}
+                    catch(Exception){errors.Add(T("History unavailable","Verlauf nicht verfügbar"));}
                     return data;
                 });
                 online=web; scanned=DateTime.Now;

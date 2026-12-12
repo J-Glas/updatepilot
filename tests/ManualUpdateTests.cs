@@ -168,7 +168,12 @@ namespace Pilot
             var item=Candidate();
             var fake=new FakeWinGet(item);
             fake.Host.Activity.Processes.Add(new Safety.Activity{Name="EditorHost.exe"});
-            var desktop=new Desktop(new ManualUpdates(fake,new[]{Profile()})){TestMode=true};
+            var desktop=new Desktop(new ManualUpdates(fake,new[]{Profile()}))
+            {
+                TestMode=true,WindowStartupLocation=WindowStartupLocation.Manual,
+                Left=-20000,ShowActivated=false,ShowInTaskbar=false
+            };
+            desktop.Show();
             var advisory=new Item{Name="Vendor advisory",Version="1.0.0"};
             VendorMetadata.Suggest(advisory,new Version(1,1,0),"Vendor");
             desktop.Display(new List<Item>{advisory});
@@ -188,6 +193,7 @@ namespace Pilot
             var queue=desktop.SelectedUpdates();
             Expect(queue!=null && queue.RunItem(0,_=>true,_=>{},default).Decision==Decision.DeferRunning &&
                 fake.Calls==0,"GUI route bypassed safety");
+            desktop.Close();
             int scheduled=0;
             int Schedule()=>MonitorJob.Run(()=>false,_=>new List<Item>{item},
                 (entries,updates,partial)=>{if(entries==1 && updates==1 && !partial)scheduled++;});

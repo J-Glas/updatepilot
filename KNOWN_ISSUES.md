@@ -2,7 +2,7 @@
 
 - WinGet must support English detailed output. Source failure gives an incomplete scan. Some registrations lack version, path or scope. A candidate is advisory. Local-only scans have no update data.
 - The current user and machine registry do not provide full SYSTEM context. The app has no verified COM update provider, general vendor discovery or installed manager integrations beyond WinGet.
-- The manual queue requires an independently reviewed profile and artifact verification. No such profile is shipped. The Windows adapter and manual queue have not been verified against a real installer; do not interpret a fake handoff as live evidence.
+- The manual queue requires an independently reviewed profile and artifact verification. No such profile is shipped. The Windows build, fake WinGet and unit tests, and off-screen WPF layout check passed at `fe476c2`. Real WinGet, live inventory and feeds, and visual/manual UI review remain unverified for issue #1.
 - Process and service inspection can be incomplete, and aliases and shared folders can affect results. The evidence can age between the last check and handoff. There is no rollback, Restart Manager inspection or live workload probe. WinGet download and install phases can be opaque after handoff; the queue does not invent percentages or interrupt the installer.
 - Daily task writes need VM verification. The task skips a busy session and needs a stable path. Remove it before moving the executable. Session preferences reset at exit.
 - Some provider fields use original English text. Full DPI, screen reader and keyboard coverage remain open. Tray actions and warning delivery still need interactive verification. No persistent installation queue or repair workflow exists.

@@ -1,0 +1,194 @@
+{
+  "project": "UpdatePilot",
+  "tasks": [
+    {
+      "state": "IN_PROGRESS",
+      "requirement": "REQ-PILOT-001",
+      "title": "PRODUCT VISION",
+      "id": "TASK-PILOT-001",
+      "dependsOn": []
+    },
+    {
+      "state": "IN_PROGRESS",
+      "requirement": "REQ-PILOT-002",
+      "title": "DEVELOPMENT ENVIRONMENT",
+      "id": "TASK-PILOT-002",
+      "dependsOn": []
+    },
+    {
+      "state": "IN_PROGRESS",
+      "requirement": "REQ-PILOT-003",
+      "title": "GITHUB REPOSITORY",
+      "id": "TASK-PILOT-003",
+      "dependsOn": []
+    },
+    {
+      "state": "IN_PROGRESS",
+      "requirement": "REQ-PILOT-004",
+      "title": "EXISTING UPDATE SYSTEM",
+      "id": "TASK-PILOT-004",
+      "dependsOn": []
+    },
+    {
+      "state": "IN_PROGRESS",
+      "requirement": "REQ-PILOT-005",
+      "title": "ABSOLUTE PRODUCT SAFETY REQUIREMENTS",
+      "id": "TASK-PILOT-005",
+      "dependsOn": []
+    },
+    {
+      "state": "IN_PROGRESS",
+      "requirement": "REQ-PILOT-006",
+      "title": "APPLICATION INVENTORY ENGINE",
+      "id": "TASK-PILOT-006",
+      "dependsOn": []
+    },
+    {
+      "state": "IN_PROGRESS",
+      "requirement": "REQ-PILOT-007",
+      "title": "REAL PROBLEMS THE PRODUCT MUST SOLVE",
+      "id": "TASK-PILOT-007",
+      "dependsOn": []
+    },
+    {
+      "state": "IN_PROGRESS",
+      "requirement": "REQ-PILOT-008",
+      "title": "UPDATE SAFETY ENGINE",
+      "id": "TASK-PILOT-008",
+      "dependsOn": []
+    },
+    {
+      "state": "IN_PROGRESS",
+      "requirement": "REQ-PILOT-009",
+      "title": "APPLICATION-SPECIFIC PROTECTION",
+      "id": "TASK-PILOT-009",
+      "dependsOn": []
+    },
+    {
+      "state": "IN_PROGRESS",
+      "requirement": "REQ-PILOT-010",
+      "title": "THIRD-PARTY APPLICATION SUPPORT",
+      "id": "TASK-PILOT-010",
+      "dependsOn": []
+    },
+    {
+      "state": "IN_PROGRESS",
+      "requirement": "REQ-PILOT-011",
+      "title": "UPDATE MODES",
+      "id": "TASK-PILOT-011",
+      "dependsOn": []
+    },
+    {
+      "state": "IN_PROGRESS",
+      "requirement": "REQ-PILOT-012",
+      "title": "GRAPHICAL USER INTERFACE",
+      "id": "TASK-PILOT-012",
+      "dependsOn": []
+    },
+    {
+      "state": "IN_PROGRESS",
+      "requirement": "REQ-PILOT-013",
+      "title": "GUI NAVIGATION",
+      "id": "TASK-PILOT-013",
+      "dependsOn": []
+    },
+    {
+      "state": "IN_PROGRESS",
+      "requirement": "REQ-PILOT-014",
+      "title": "NOTIFICATIONS",
+      "id": "TASK-PILOT-014",
+      "dependsOn": []
+    },
+    {
+      "state": "IN_PROGRESS",
+      "requirement": "REQ-PILOT-015",
+      "title": "TECHNICAL ARCHITECTURE",
+      "id": "TASK-PILOT-015",
+      "dependsOn": []
+    },
+    {
+      "state": "IN_PROGRESS",
+      "requirement": "REQ-PILOT-016",
+      "title": "PRIVILEGE AND SECURITY MODEL",
+      "id": "TASK-PILOT-016",
+      "dependsOn": []
+    },
+    {
+      "state": "IN_PROGRESS",
+      "requirement": "REQ-PILOT-017",
+      "title": "RELIABILITY AND RECOVERY",
+      "id": "TASK-PILOT-017",
+      "dependsOn": []
+    },
+    {
+      "state": "IN_PROGRESS",
+      "requirement": "REQ-PILOT-018",
+      "title": "PERFORMANCE TARGETS",
+      "id": "TASK-PILOT-018",
+      "dependsOn": []
+    },
+    {
+      "state": "IN_PROGRESS",
+      "requirement": "REQ-PILOT-019",
+      "title": "PRIVACY AND COMMERCIAL READINESS",
+      "id": "TASK-PILOT-019",
+      "dependsOn": []
+    },
+    {
+      "state": "IN_PROGRESS",
+      "requirement": "REQ-PILOT-020",
+      "title": "TESTING STRATEGY",
+      "id": "TASK-PILOT-020",
+      "dependsOn": []
+    },
+    {
+      "state": "IN_PROGRESS",
+      "requirement": "REQ-PILOT-021",
+      "title": "DEVELOPMENT PHASES",
+      "id": "TASK-PILOT-021",
+      "dependsOn": []
+    },
+    {
+      "state": "IN_PROGRESS",
+      "requirement": "REQ-PILOT-022",
+      "title": "DEFINITION OF DONE — PRIVATE ALPHA",
+      "id": "TASK-PILOT-022",
+      "dependsOn": []
+    },
+    {
+      "state": "IN_PROGRESS",
+      "requirement": "REQ-PILOT-023",
+      "title": "AUTONOMOUS ENGINEERING WORKFLOW",
+      "id": "TASK-PILOT-023",
+      "dependsOn": []
+    },
+    {
+      "state": "IN_PROGRESS",
+      "requirement": "REQ-PILOT-024",
+      "title": "CONTEXT AND TOKEN EFFICIENCY",
+      "id": "TASK-PILOT-024",
+      "dependsOn": []
+    },
+    {
+      "state": "IN_PROGRESS",
+      "requirement": "REQ-PILOT-025",
+      "title": "PROJECT QUALITY RULES",
+      "id": "TASK-PILOT-025",
+      "dependsOn": []
+    },
+    {
+      "state": "IN_PROGRESS",
+      "requirement": "REQ-PILOT-026",
+      "title": "FINAL REPORT",
+      "id": "TASK-PILOT-026",
+      "dependsOn": []
+    },
+    {
+      "state": "IN_PROGRESS",
+      "requirement": "REQ-PILOT-027",
+      "title": "START NOW",
+      "id": "TASK-PILOT-027",
+      "dependsOn": []
+    }
+  ]
+}

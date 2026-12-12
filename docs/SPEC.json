@@ -1,0 +1,184 @@
+{
+  "id": "UpdatePilot",
+  "project": "UpdatePilot",
+  "version": "0.1",
+  "status": "APPROVED",
+  "requirements": [
+    {
+      "requirement": "PRODUCT VISION",
+      "id": "REQ-PILOT-001",
+      "acceptance": "Meet section 1 of the owner brief of 2026-12-12 and the private alpha criteria in section 22. Preserve all safety restrictions in section 5.",
+      "verificationMethod": "INDEPENDENT_REVIEW"
+    },
+    {
+      "requirement": "DEVELOPMENT ENVIRONMENT",
+      "id": "REQ-PILOT-002",
+      "acceptance": "Meet section 2 of the owner brief of 2026-12-12 and the private alpha criteria in section 22. Preserve all safety restrictions in section 5.",
+      "verificationMethod": "INDEPENDENT_REVIEW"
+    },
+    {
+      "requirement": "GITHUB REPOSITORY",
+      "id": "REQ-PILOT-003",
+      "acceptance": "Meet section 3 of the owner brief of 2026-12-12 and the private alpha criteria in section 22. Preserve all safety restrictions in section 5.",
+      "verificationMethod": "INDEPENDENT_REVIEW"
+    },
+    {
+      "requirement": "EXISTING UPDATE SYSTEM",
+      "id": "REQ-PILOT-004",
+      "acceptance": "Meet section 4 of the owner brief of 2026-12-12 and the private alpha criteria in section 22. Preserve all safety restrictions in section 5.",
+      "verificationMethod": "INDEPENDENT_REVIEW"
+    },
+    {
+      "requirement": "ABSOLUTE PRODUCT SAFETY REQUIREMENTS",
+      "id": "REQ-PILOT-005",
+      "acceptance": "Meet section 5 of the owner brief of 2026-12-12 and the private alpha criteria in section 22. Preserve all safety restrictions in section 5.",
+      "verificationMethod": "INDEPENDENT_REVIEW"
+    },
+    {
+      "requirement": "APPLICATION INVENTORY ENGINE",
+      "id": "REQ-PILOT-006",
+      "acceptance": "Meet section 6 of the owner brief of 2026-12-12 and the private alpha criteria in section 22. Preserve all safety restrictions in section 5.",
+      "verificationMethod": "LIVE_INTEGRATION"
+    },
+    {
+      "requirement": "REAL PROBLEMS THE PRODUCT MUST SOLVE",
+      "id": "REQ-PILOT-007",
+      "acceptance": "Meet section 7 of the owner brief of 2026-12-12 and the private alpha criteria in section 22. Preserve all safety restrictions in section 5.",
+      "verificationMethod": "AUTOMATED_TEST"
+    },
+    {
+      "requirement": "UPDATE SAFETY ENGINE",
+      "id": "REQ-PILOT-008",
+      "acceptance": "Meet section 8 of the owner brief of 2026-12-12 and the private alpha criteria in section 22. Preserve all safety restrictions in section 5.",
+      "verificationMethod": "AUTOMATED_TEST"
+    },
+    {
+      "requirement": "APPLICATION-SPECIFIC PROTECTION",
+      "id": "REQ-PILOT-009",
+      "acceptance": "Meet section 9 of the owner brief of 2026-12-12 and the private alpha criteria in section 22. Preserve all safety restrictions in section 5.",
+      "verificationMethod": "INDEPENDENT_REVIEW"
+    },
+    {
+      "requirement": "THIRD-PARTY APPLICATION SUPPORT",
+      "id": "REQ-PILOT-010",
+      "acceptance": "Meet section 10 of the owner brief of 2026-12-12 and the private alpha criteria in section 22. Preserve all safety restrictions in section 5.",
+      "verificationMethod": "LIVE_INTEGRATION"
+    },
+    {
+      "requirement": "UPDATE MODES",
+      "id": "REQ-PILOT-011",
+      "acceptance": "Meet section 11 of the owner brief of 2026-12-12 and the private alpha criteria in section 22. Preserve all safety restrictions in section 5.",
+      "verificationMethod": "INDEPENDENT_REVIEW"
+    },
+    {
+      "requirement": "GRAPHICAL USER INTERFACE",
+      "id": "REQ-PILOT-012",
+      "acceptance": "Meet section 12 of the owner brief of 2026-12-12 and the private alpha criteria in section 22. Preserve all safety restrictions in section 5.",
+      "verificationMethod": "INDEPENDENT_REVIEW"
+    },
+    {
+      "requirement": "GUI NAVIGATION",
+      "id": "REQ-PILOT-013",
+      "acceptance": "Meet section 13 of the owner brief of 2026-12-12 and the private alpha criteria in section 22. Preserve all safety restrictions in section 5.",
+      "verificationMethod": "INDEPENDENT_REVIEW"
+    },
+    {
+      "requirement": "NOTIFICATIONS",
+      "id": "REQ-PILOT-014",
+      "acceptance": "Meet section 14 of the owner brief of 2026-12-12 and the private alpha criteria in section 22. Preserve all safety restrictions in section 5.",
+      "verificationMethod": "INDEPENDENT_REVIEW"
+    },
+    {
+      "requirement": "TECHNICAL ARCHITECTURE",
+      "id": "REQ-PILOT-015",
+      "acceptance": "Meet section 15 of the owner brief of 2026-12-12 and the private alpha criteria in section 22. Preserve all safety restrictions in section 5.",
+      "verificationMethod": "INDEPENDENT_REVIEW"
+    },
+    {
+      "requirement": "PRIVILEGE AND SECURITY MODEL",
+      "id": "REQ-PILOT-016",
+      "acceptance": "Meet section 16 of the owner brief of 2026-12-12 and the private alpha criteria in section 22. Preserve all safety restrictions in section 5.",
+      "verificationMethod": "INDEPENDENT_REVIEW"
+    },
+    {
+      "requirement": "RELIABILITY AND RECOVERY",
+      "id": "REQ-PILOT-017",
+      "acceptance": "Meet section 17 of the owner brief of 2026-12-12 and the private alpha criteria in section 22. Preserve all safety restrictions in section 5.",
+      "verificationMethod": "INDEPENDENT_REVIEW"
+    },
+    {
+      "requirement": "PERFORMANCE TARGETS",
+      "id": "REQ-PILOT-018",
+      "acceptance": "Meet section 18 of the owner brief of 2026-12-12 and the private alpha criteria in section 22. Preserve all safety restrictions in section 5.",
+      "verificationMethod": "INDEPENDENT_REVIEW"
+    },
+    {
+      "requirement": "PRIVACY AND COMMERCIAL READINESS",
+      "id": "REQ-PILOT-019",
+      "acceptance": "Meet section 19 of the owner brief of 2026-12-12 and the private alpha criteria in section 22. Preserve all safety restrictions in section 5.",
+      "verificationMethod": "INDEPENDENT_REVIEW"
+    },
+    {
+      "requirement": "TESTING STRATEGY",
+      "id": "REQ-PILOT-020",
+      "acceptance": "Meet section 20 of the owner brief of 2026-12-12 and the private alpha criteria in section 22. Preserve all safety restrictions in section 5.",
+      "verificationMethod": "AUTOMATED_TEST"
+    },
+    {
+      "requirement": "DEVELOPMENT PHASES",
+      "id": "REQ-PILOT-021",
+      "acceptance": "Meet section 21 of the owner brief of 2026-12-12 and the private alpha criteria in section 22. Preserve all safety restrictions in section 5.",
+      "verificationMethod": "INDEPENDENT_REVIEW"
+    },
+    {
+      "requirement": "DEFINITION OF DONE — PRIVATE ALPHA",
+      "id": "REQ-PILOT-022",
+      "acceptance": "Meet section 22 of the owner brief of 2026-12-12 and the private alpha criteria in section 22. Preserve all safety restrictions in section 5.",
+      "verificationMethod": "LIVE_INTEGRATION"
+    },
+    {
+      "requirement": "AUTONOMOUS ENGINEERING WORKFLOW",
+      "id": "REQ-PILOT-023",
+      "acceptance": "Meet section 23 of the owner brief of 2026-12-12 and the private alpha criteria in section 22. Preserve all safety restrictions in section 5.",
+      "verificationMethod": "INDEPENDENT_REVIEW"
+    },
+    {
+      "requirement": "CONTEXT AND TOKEN EFFICIENCY",
+      "id": "REQ-PILOT-024",
+      "acceptance": "Meet section 24 of the owner brief of 2026-12-12 and the private alpha criteria in section 22. Preserve all safety restrictions in section 5.",
+      "verificationMethod": "INDEPENDENT_REVIEW"
+    },
+    {
+      "requirement": "PROJECT QUALITY RULES",
+      "id": "REQ-PILOT-025",
+      "acceptance": "Meet section 25 of the owner brief of 2026-12-12 and the private alpha criteria in section 22. Preserve all safety restrictions in section 5.",
+      "verificationMethod": "INDEPENDENT_REVIEW"
+    },
+    {
+      "requirement": "FINAL REPORT",
+      "id": "REQ-PILOT-026",
+      "acceptance": "Meet section 26 of the owner brief of 2026-12-12 and the private alpha criteria in section 22. Preserve all safety restrictions in section 5.",
+      "verificationMethod": "INDEPENDENT_REVIEW"
+    },
+    {
+      "requirement": "START NOW",
+      "id": "REQ-PILOT-027",
+      "acceptance": "Meet section 27 of the owner brief of 2026-12-12 and the private alpha criteria in section 22. Preserve all safety restrictions in section 5.",
+      "verificationMethod": "INDEPENDENT_REVIEW"
+    }
+  ],
+  "changes": [
+    {
+      "version": "0.1",
+      "date": "2026-12-12T15:13:03.660Z",
+      "rationale": "owner approval recorded: Owner supplied the complete 27-section UpdatePilot specification on 2026-12-12 and directed implementation in section 27: Build the product. No authorization for host migration or publication.",
+      "requirements": []
+    }
+  ],
+  "delegatedTechnicalDecisions": [],
+  "openDecisions": [],
+  "assumptions": [],
+  "risks": [],
+  "approvedAt": "2026-12-12T15:13:03.659Z",
+  "approvalStatement": "Owner supplied the complete 27-section UpdatePilot specification on 2026-12-12 and directed implementation in section 27: Build the product. No authorization for host migration or publication."
+}

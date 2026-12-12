@@ -1,0 +1,222 @@
+{
+  "project": "UpdatePilot",
+  "specVersion": "0.1",
+  "entries": [
+    {
+      "id": "REQ-PILOT-001",
+      "status": "NOT_STARTED",
+      "verificationMethod": "INDEPENDENT_REVIEW",
+      "evidence": [],
+      "tasks": [],
+      "blockers": []
+    },
+    {
+      "id": "REQ-PILOT-002",
+      "status": "NOT_STARTED",
+      "verificationMethod": "INDEPENDENT_REVIEW",
+      "evidence": [],
+      "tasks": [],
+      "blockers": []
+    },
+    {
+      "id": "REQ-PILOT-003",
+      "status": "NOT_STARTED",
+      "verificationMethod": "INDEPENDENT_REVIEW",
+      "evidence": [],
+      "tasks": [],
+      "blockers": []
+    },
+    {
+      "id": "REQ-PILOT-004",
+      "status": "NOT_STARTED",
+      "verificationMethod": "INDEPENDENT_REVIEW",
+      "evidence": [],
+      "tasks": [],
+      "blockers": []
+    },
+    {
+      "id": "REQ-PILOT-005",
+      "status": "NOT_STARTED",
+      "verificationMethod": "INDEPENDENT_REVIEW",
+      "evidence": [],
+      "tasks": [],
+      "blockers": []
+    },
+    {
+      "id": "REQ-PILOT-006",
+      "status": "NOT_STARTED",
+      "verificationMethod": "LIVE_INTEGRATION",
+      "evidence": [],
+      "tasks": [],
+      "blockers": []
+    },
+    {
+      "id": "REQ-PILOT-007",
+      "status": "NOT_STARTED",
+      "verificationMethod": "AUTOMATED_TEST",
+      "evidence": [],
+      "tasks": [],
+      "blockers": []
+    },
+    {
+      "id": "REQ-PILOT-008",
+      "status": "NOT_STARTED",
+      "verificationMethod": "AUTOMATED_TEST",
+      "evidence": [],
+      "tasks": [],
+      "blockers": []
+    },
+    {
+      "id": "REQ-PILOT-009",
+      "status": "NOT_STARTED",
+      "verificationMethod": "INDEPENDENT_REVIEW",
+      "evidence": [],
+      "tasks": [],
+      "blockers": []
+    },
+    {
+      "id": "REQ-PILOT-010",
+      "status": "NOT_STARTED",
+      "verificationMethod": "LIVE_INTEGRATION",
+      "evidence": [],
+      "tasks": [],
+      "blockers": []
+    },
+    {
+      "id": "REQ-PILOT-011",
+      "status": "NOT_STARTED",
+      "verificationMethod": "INDEPENDENT_REVIEW",
+      "evidence": [],
+      "tasks": [],
+      "blockers": []
+    },
+    {
+      "id": "REQ-PILOT-012",
+      "status": "NOT_STARTED",
+      "verificationMethod": "INDEPENDENT_REVIEW",
+      "evidence": [],
+      "tasks": [],
+      "blockers": []
+    },
+    {
+      "id": "REQ-PILOT-013",
+      "status": "NOT_STARTED",
+      "verificationMethod": "INDEPENDENT_REVIEW",
+      "evidence": [],
+      "tasks": [],
+      "blockers": []
+    },
+    {
+      "id": "REQ-PILOT-014",
+      "status": "NOT_STARTED",
+      "verificationMethod": "INDEPENDENT_REVIEW",
+      "evidence": [],
+      "tasks": [],
+      "blockers": []
+    },
+    {
+      "id": "REQ-PILOT-015",
+      "status": "NOT_STARTED",
+      "verificationMethod": "INDEPENDENT_REVIEW",
+      "evidence": [],
+      "tasks": [],
+      "blockers": []
+    },
+    {
+      "id": "REQ-PILOT-016",
+      "status": "NOT_STARTED",
+      "verificationMethod": "INDEPENDENT_REVIEW",
+      "evidence": [],
+      "tasks": [],
+      "blockers": []
+    },
+    {
+      "id": "REQ-PILOT-017",
+      "status": "NOT_STARTED",
+      "verificationMethod": "INDEPENDENT_REVIEW",
+      "evidence": [],
+      "tasks": [],
+      "blockers": []
+    },
+    {
+      "id": "REQ-PILOT-018",
+      "status": "NOT_STARTED",
+      "verificationMethod": "INDEPENDENT_REVIEW",
+      "evidence": [],
+      "tasks": [],
+      "blockers": []
+    },
+    {
+      "id": "REQ-PILOT-019",
+      "status": "NOT_STARTED",
+      "verificationMethod": "INDEPENDENT_REVIEW",
+      "evidence": [],
+      "tasks": [],
+      "blockers": []
+    },
+    {
+      "id": "REQ-PILOT-020",
+      "status": "NOT_STARTED",
+      "verificationMethod": "AUTOMATED_TEST",
+      "evidence": [],
+      "tasks": [],
+      "blockers": []
+    },
+    {
+      "id": "REQ-PILOT-021",
+      "status": "NOT_STARTED",
+      "verificationMethod": "INDEPENDENT_REVIEW",
+      "evidence": [],
+      "tasks": [],
+      "blockers": []
+    },
+    {
+      "id": "REQ-PILOT-022",
+      "status": "NOT_STARTED",
+      "verificationMethod": "LIVE_INTEGRATION",
+      "evidence": [],
+      "tasks": [],
+      "blockers": []
+    },
+    {
+      "id": "REQ-PILOT-023",
+      "status": "NOT_STARTED",
+      "verificationMethod": "INDEPENDENT_REVIEW",
+      "evidence": [],
+      "tasks": [],
+      "blockers": []
+    },
+    {
+      "id": "REQ-PILOT-024",
+      "status": "NOT_STARTED",
+      "verificationMethod": "INDEPENDENT_REVIEW",
+      "evidence": [],
+      "tasks": [],
+      "blockers": []
+    },
+    {
+      "id": "REQ-PILOT-025",
+      "status": "NOT_STARTED",
+      "verificationMethod": "INDEPENDENT_REVIEW",
+      "evidence": [],
+      "tasks": [],
+      "blockers": []
+    },
+    {
+      "id": "REQ-PILOT-026",
+      "status": "NOT_STARTED",
+      "verificationMethod": "INDEPENDENT_REVIEW",
+      "evidence": [],
+      "tasks": [],
+      "blockers": []
+    },
+    {
+      "id": "REQ-PILOT-027",
+      "status": "NOT_STARTED",
+      "verificationMethod": "INDEPENDENT_REVIEW",
+      "evidence": [],
+      "tasks": [],
+      "blockers": []
+    }
+  ]
+}

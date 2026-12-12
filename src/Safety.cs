@@ -1,0 +1,181 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Management;
+using System.Runtime.InteropServices;
+using Microsoft.Win32;
+
+namespace Pilot
+{
+    // This snapshot has no authority to approve an installation.
+    internal static class Safety
+    {
+        internal sealed class Activity
+        {
+            public string Name = "", Path = "";
+            public uint Id, Parent;
+        }
+
+        internal sealed class Snapshot
+        {
+            public readonly List<Activity> Processes = new List<Activity>();
+            public readonly HashSet<uint> Services = new HashSet<uint>();
+            public bool Partial, Reboot;
+        }
+
+        private static void Read(string query, Action<ManagementObject> visit)
+        {
+            using (var search = new ManagementObjectSearcher(query))
+            {
+                search.Options.Timeout = TimeSpan.FromSeconds(5);
+                using (var results = search.Get())
+                    foreach (ManagementObject row in results)
+                        using (row) visit(row);
+            }
+        }
+
+        private static bool Pending(string path)
+        {
+            using (var key = Registry.LocalMachine.OpenSubKey(path))
+                return key != null;
+        }
+
+        public static void Apply(List<Item> items)
+        {
+            var state = new Snapshot();
+            try
+            {
+                Read("SELECT ProcessId,ParentProcessId,Name,ExecutablePath FROM Win32_Process", row =>
+                {
+                    var process = new Activity
+                    {
+                        Id = (uint)row["ProcessId"],
+                        Parent = (uint)row["ParentProcessId"],
+                        Name = (string)row["Name"] ?? "",
+                        Path = (string)row["ExecutablePath"] ?? ""
+                    };
+                    state.Processes.Add(process);
+                    if (process.Path.Length == 0) state.Partial = true;
+                });
+                Read("SELECT ProcessId FROM Win32_Service WHERE State = 'Running'",
+                    row => state.Services.Add((uint)row["ProcessId"]));
+                state.Reboot = Pending(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending")
+                    || Pending(@"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired");
+            }
+            catch (Exception e) when (e is ManagementException || e is COMException ||
+                e is UnauthorizedAccessException || e is System.Security.SecurityException ||
+                e is InvalidOperationException || e is TimeoutException)
+            {
+                state.Partial = true;
+            }
+            Evaluate(items, state);
+        }
+
+        private static bool Is(Item item, string label, string package)
+        {
+            return item.Id.Equals(package, StringComparison.OrdinalIgnoreCase)
+                || item.Id.StartsWith(package + "_", StringComparison.OrdinalIgnoreCase)
+                || item.Name.Equals(label, StringComparison.OrdinalIgnoreCase)
+                || item.Name.StartsWith(label + " ", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool Shell(Item item) =>
+            Is(item, "PowerShell", "Microsoft.PowerShell") || Is(item, "Microsoft PowerShell", "Microsoft.PowerShell");
+
+        // Name matches only add restrictions. They never establish package identity.
+        private static IEnumerable<string> Aliases(Item item)
+        {
+            if (Shell(item)) yield return "pwsh";
+            if (Is(item, "WordCraft", "ArtCraft.WordCraft")) yield return "WordCraft";
+            if (Is(item, "Ollama", "Ollama.Ollama"))
+            {
+                yield return "ollama";
+                yield return "ollama app";
+            }
+            if (Is(item, "Kopia", "Kopia.KopiaUI") || Is(item, "KopiaUI", "Kopia.KopiaUI"))
+            {
+                yield return "KopiaUI";
+                yield return "kopia";
+            }
+            if (Is(item, "Windows Terminal", "Microsoft.WindowsTerminal")) yield return "WindowsTerminal";
+            if (Is(item, "Microsoft Visual Studio Code", "Microsoft.VisualStudioCode")) yield return "Code";
+            if (Is(item, "Google Chrome", "Google.Chrome")) yield return "chrome";
+            if (Is(item, "Mozilla Firefox", "Mozilla.Firefox")) yield return "firefox";
+            if (Is(item, "Microsoft Edge", "Microsoft.Edge")) yield return "msedge";
+            if (Is(item, "Microsoft OneDrive", "Microsoft.OneDrive")) yield return "OneDrive";
+            if (Is(item, "Oracle VirtualBox", "Oracle.VirtualBox")) yield return "VirtualBoxVM";
+            if (Is(item, "Node.js", "OpenJS.NodeJS")) yield return "node";
+            if (Is(item, "GitHub CLI", "GitHub.cli")) yield return "gh";
+            if (Is(item, "Git", "Git.Git")) yield return "git";
+            if (Is(item, "Codex", "OpenAI.Codex")) yield return "codex";
+            if (Is(item, "ChatGPT", "OpenAI.ChatGPT")) yield return "ChatGPT";
+            if (!string.IsNullOrWhiteSpace(item.Process)) yield return item.Process;
+            if (!string.IsNullOrWhiteSpace(item.Name)) yield return item.Name;
+        }
+
+        private static void Mark(Item item, string status, string en, string de)
+        {
+            item.Status = status;
+            item.Reason = en;
+            item.ReasonDe = de;
+        }
+
+        internal static void Evaluate(List<Item> items, Snapshot state)
+        {
+            bool mixedShell = items.Any(i => Shell(i) && i.Kind == "MSIX")
+                && items.Any(i => Shell(i) && i.Scope == "Machine" && i.Kind != "MSIX");
+            var parents = new HashSet<uint>(state.Processes.Select(p => p.Parent));
+            foreach (var item in items)
+            {
+                var names = new HashSet<string>(Aliases(item).Select(n => n + ".exe"), StringComparer.OrdinalIgnoreCase);
+                string folder = item.Path.Trim().TrimEnd('\\') + "\\";
+                var matches = state.Processes.Where(p => names.Contains(p.Name) ||
+                    (folder.Length > 3 && p.Path.StartsWith(folder, StringComparison.OrdinalIgnoreCase))).ToList();
+                if (mixedShell && Shell(item))
+                    Mark(item, "Conflict",
+                        "PowerShell has both a machine registration and an MSIX registration. Check which one you use. Keep both until review.",
+                        "PowerShell ist systemweit und als MSIX registriert. Prüfen Sie, welche Version Sie nutzen. Behalten Sie bis dahin beide.");
+                else if (Is(item, "WordCraft", "ArtCraft.WordCraft") && item.Scope == "Machine")
+                    Mark(item, "Conflict",
+                        "WordCraft is installed for all users. Check the MSI scope and ALLUSERS=1 before an update. Error 1603 alone does not prove a scope error.",
+                        "WordCraft ist für alle Benutzer installiert. Prüfen Sie den MSI-Geltungsbereich und ALLUSERS=1. Fehler 1603 allein belegt keinen Konflikt.");
+                else if (matches.Count > 0)
+                {
+                    if (Is(item, "Ollama", "Ollama.Ollama"))
+                        Mark(item, "Running", "Ollama may be running a model. Wait for approved maintenance.",
+                            "Ollama führt möglicherweise ein Modell aus. Warten Sie auf eine genehmigte Wartung.");
+                    else if (matches.Any(p => state.Services.Contains(p.Id)))
+                        Mark(item, "Running", "A matching Windows service is active. Leave it running.",
+                            "Ein zugehöriger Windows-Dienst ist aktiv. Lassen Sie ihn laufen.");
+                    else if (matches.Any(p => parents.Contains(p.Id)))
+                        Mark(item, "Running", "A matching process has child processes. Wait for all tasks to finish.",
+                            "Ein passender Prozess hat Unterprozesse. Warten Sie, bis alle Aufgaben beendet sind.");
+                    else
+                        Mark(item, "Running", "A process matches this app. Wait for it to finish.",
+                            "Ein Prozess passt zu dieser App. Warten Sie, bis er beendet ist.");
+                }
+                else if (state.Reboot)
+                    Mark(item, "Deferred", "Windows reports a pending restart. Check again after your next restart.",
+                        "Windows meldet einen ausstehenden Neustart. Prüfen Sie nach dem nächsten Neustart erneut.");
+                else if (Is(item, "Ollama", "Ollama.Ollama"))
+                    Mark(item, "Deferred", "Ollama needs approved maintenance to protect model workloads.",
+                        "Zum Schutz laufender Modelle benötigt Ollama eine genehmigte Wartung.");
+                else if (string.IsNullOrWhiteSpace(item.Version) || item.Version.Equals("Unknown", StringComparison.OrdinalIgnoreCase))
+                    Mark(item, "Review", "The installed version is unknown. Check it manually.",
+                        "Die installierte Version ist unbekannt. Prüfen Sie diese manuell.");
+                else if (state.Partial || state.Processes.Count == 0)
+                    Mark(item, "Review", "Some processes or services could not be checked. No installation is approved.",
+                        "Einige Prozesse oder Dienste konnten nicht geprüft werden. Keine Installation ist freigegeben.");
+                else
+                    Mark(item, "Review", "No approved installer profile. Check the source, scope and installer behavior.",
+                        "Kein freigegebenes Installationsprofil. Prüfen Sie Quelle, Geltungsbereich und Installationsverhalten.");
+
+                if (matches.Count > 0 && item.Status == "Conflict")
+                {
+                    item.Reason += " A matching process is active.";
+                    item.ReasonDe += " Ein passender Prozess ist aktiv.";
+                }
+            }
+        }
+    }
+}

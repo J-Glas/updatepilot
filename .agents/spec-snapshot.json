@@ -1,0 +1,115 @@
+{
+  "project": "UpdatePilot",
+  "version": "0.1",
+  "approvedAt": "2026-12-12T15:13:03.659Z",
+  "requirements": [
+    {
+      "id": "REQ-PILOT-001",
+      "hash": "ae006357a7288788a4493b7cec9ed4b8d3162c47"
+    },
+    {
+      "id": "REQ-PILOT-002",
+      "hash": "6341a088a1efe067ca6c64a324d7965a1fa234e1"
+    },
+    {
+      "id": "REQ-PILOT-003",
+      "hash": "90d76dae349976a693922441f71317bf2d20724c"
+    },
+    {
+      "id": "REQ-PILOT-004",
+      "hash": "1fc7a151f9235f1a520e69f6a59f33e0c13cee7a"
+    },
+    {
+      "id": "REQ-PILOT-005",
+      "hash": "3334e1777f15df765d86b35bc21306e67b1412c0"
+    },
+    {
+      "id": "REQ-PILOT-006",
+      "hash": "c5ea5fb6ad002cb99e6831a030ede50137a9fd7f"
+    },
+    {
+      "id": "REQ-PILOT-007",
+      "hash": "f50092c39e93cac70172d4de2687fffa5bcf7a8a"
+    },
+    {
+      "id": "REQ-PILOT-008",
+      "hash": "ceaa860fc8db3e7372d1f6b097fbf9095cd92864"
+    },
+    {
+      "id": "REQ-PILOT-009",
+      "hash": "82f8a22f9fb5672fce993294847b518a9ca49b27"
+    },
+    {
+      "id": "REQ-PILOT-010",
+      "hash": "0cf10abf6efee0ef26aec3eb49754a19d092bdb9"
+    },
+    {
+      "id": "REQ-PILOT-011",
+      "hash": "99bc733804e4faa85b043175e15a57ba56ea22d4"
+    },
+    {
+      "id": "REQ-PILOT-012",
+      "hash": "1b61112252584ba90b7c8e93dfa27947ce38e586"
+    },
+    {
+      "id": "REQ-PILOT-013",
+      "hash": "2e90bf2c08bc3b1a15f18183bf8cf45cae737208"
+    },
+    {
+      "id": "REQ-PILOT-014",
+      "hash": "8516b867310bdaef2300d7236dddb9908b919758"
+    },
+    {
+      "id": "REQ-PILOT-015",
+      "hash": "59f63d4e2fbfecdc074e1775e1e3e442c837c59b"
+    },
+    {
+      "id": "REQ-PILOT-016",
+      "hash": "ff530dac3eafbad8e76d98e7048988312446125a"
+    },
+    {
+      "id": "REQ-PILOT-017",
+      "hash": "5fc4eae9a2f32c26d453b04eda28a8b732573a7d"
+    },
+    {
+      "id": "REQ-PILOT-018",
+      "hash": "a52b673e10c5e90fa0691865bdeb7e3023a39e74"
+    },
+    {
+      "id": "REQ-PILOT-019",
+      "hash": "b1604f54bd0bc216ba5902382041583c0e8ff327"
+    },
+    {
+      "id": "REQ-PILOT-020",
+      "hash": "09356088fa33e21b90466b88a0e33f8e13deb93d"
+    },
+    {
+      "id": "REQ-PILOT-021",
+      "hash": "7bab01b885583c8ae54cc95ba71641a7adeec7d2"
+    },
+    {
+      "id": "REQ-PILOT-022",
+      "hash": "7ce83b3c52a3064c94b6c22e0ad43d152e7ea88e"
+    },
+    {
+      "id": "REQ-PILOT-023",
+      "hash": "d59a6626e305d6a63d0dc241ae0121a7e99553c7"
+    },
+    {
+      "id": "REQ-PILOT-024",
+      "hash": "fb45b116c1ff21b72d2b8986ba7ac996a3005372"
+    },
+    {
+      "id": "REQ-PILOT-025",
+      "hash": "9938f02346f96de5e36e0e009f10e872324215db"
+    },
+    {
+      "id": "REQ-PILOT-026",
+      "hash": "b71158d79c471d76160550ce75fea4c233a1cc5b"
+    },
+    {
+      "id": "REQ-PILOT-027",
+      "hash": "2dfe7e488bb078205f6633c82402de5093b79b5e"
+    }
+  ]
+}

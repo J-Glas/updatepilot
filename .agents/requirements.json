@@ -62,7 +62,7 @@
       "id": "REQ-PILOT-008",
       "status": "NOT_STARTED",
       "verificationMethod": "AUTOMATED_TEST",
-      "evidence": [],
+      "evidence": ["PROJECT_STATUS.md#issue-1-windows-build-and-automated-tests (fe476c2; Windows build and unit/mock tests, not live verification)"],
       "tasks": ["TASK-PILOT-008"],
       "blockers": []
     },

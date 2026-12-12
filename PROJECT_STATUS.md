@@ -2,7 +2,11 @@
 
 Phase 1 with partial work on safety, scheduling and packaging. Private alpha acceptance remains BLOCKED.
 
-Issue #1 implements a confirm-and-recheck manual queue, exact scoped WinGet handoff, post-install verification and local result history. No independently reviewed profiles are shipped, so all production packages remain ineligible for installation. Windows build, fake WinGet suite and visual verification are pending for this change; live update verification was not requested or performed.
+Issue #1 implements a confirm-and-recheck manual queue, exact scoped WinGet handoff, post-install verification and local result history. No independently reviewed profiles are shipped, so all production packages remain ineligible for installation.
+
+### Issue #1 Windows build and automated tests
+
+At `fe476c2`, `powershell -NoProfile -File build.ps1 -Test` on Windows PowerShell 5.1 with Visual Studio Build Tools (MSBuild and Roslyn) built all four binaries. `Tests.exe`, `SetupTest.exe`, and the off-screen WPF layout check passed. The manual-update tests use fake WinGet. Real WinGet, live inventory and feeds, and visual/manual UI review are NOT VERIFIED for this change.
 
 Historical monitor baseline: build and automated tests PASS. Live local window, online candidate detection and read-only migration preview PASS. The packaged window loaded 244 local records in 2.1 seconds in one warm test. The test process used 118 MiB. This is not a standalone memory benchmark.
 

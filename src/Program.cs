@@ -9,6 +9,7 @@ namespace Pilot
 {
     internal sealed class Item
     {
+        public string Feed {get;set;} = "";
         public string Name { get; set; } = "";
         public string Id { get; set; } = "";
         public string Version { get; set; } = "";

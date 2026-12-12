@@ -17,6 +17,7 @@ namespace Pilot
                     throw new Exception("History validation");
                 SafetyTests.Run();
                 ReviewTests.Run();
+                ReleaseTests.Run();
                 InventoryTests.Run();
                 var x=new Item{Name="Äpfel",Available="2"};
                 if(!Desktop.Matches(x,1)||Desktop.Matches(x,2)||!Desktop.Contains(x,"äpf"))throw new Exception("Filter");
@@ -59,6 +60,12 @@ namespace Pilot
                     if(!Automation.Preview(false).Contains("SafeUpdates"))return 1;
                     var list=Program.Scan(true,w=>Console.WriteLine("Warning "+w));
                     Console.WriteLine($"Entries {list.Count}, updates {list.Count(i=>Desktop.Matches(i,1))}, active {list.Count(i=>Desktop.Matches(i,2))}");
+                    if(args.Contains("--feeds")){
+                        bool failed=false;
+                        Releases.Check(list,w=>{failed=true; Console.WriteLine("Feed warning "+w);});
+                        if(failed)return 1;
+                        Console.WriteLine("PASS public feeds");
+                    }
                     if(list.Count==0 || list.Any(i=>string.IsNullOrEmpty(i.Reason)))return 1;
                 }
                 return 0;

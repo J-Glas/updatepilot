@@ -13,3 +13,5 @@ See [ADR 1](docs/ADR/0001-architecture.md). Use Windows components and no downlo
 - [Ninite](https://ninite.com/help/features/switches.html) documents command switches with Pro restrictions. Do not bundle the service.
 
 No reference product supplied code or visual assets.
+
+[GitHub releases](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) and the [Node.js manifest](https://nodejs.org/dist/index.json) supply metadata only. The client refuses redirects and limits response size. It uses no credentials. Check provider terms and rate limits before distribution.

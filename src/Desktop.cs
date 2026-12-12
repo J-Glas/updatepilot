@@ -161,6 +161,12 @@ namespace Pilot
             ActionButton(tools,dark?T("Light","Hell"):T("Dark","Dunkel"),()=>{dark=!dark;Render();});
             ActionButton(tools,German?"English":"Deutsch",()=>{German=!German;Render();});
             ActionButton(tools,T("History","Verlauf"),()=>History.Open(this));
+            ActionButton(tools,T("More sources","Weitere Quellen"),async ()=>{
+                if(MessageBox.Show(this,T("Check WinGet, GitHub CLI, PowerShell and Node.js online? No local inventory is sent to GitHub or Node.js.",
+                    "WinGet, GitHub CLI, PowerShell und Node.js online prüfen? GitHub und Node.js erhalten keine lokale Softwareliste."),
+                    "UpdatePilot",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes)
+                    await Scan(true,true);
+            });
             AutomationProperties.SetName(search,T("Search registrations","Einträge suchen"));
             AutomationProperties.SetName(grid,T("Software inventory","Softwarebestand"));
             grid.Columns.Clear();
@@ -211,7 +217,7 @@ namespace Pilot
             var x=grid.SelectedItem as Item;
             details.Text=x==null?T("No matching entries.","Keine passenden Einträge."):
               x.Name+"   ·   "+x.Kind+"   ·   "+x.Scope+"   ·   "+x.Publisher+"\n"+
-              x.Label+"   "+(German?x.ReasonDe:x.Reason)+"\n"+x.Id+"   "+x.Path;
+              (Matches(x,1)?"↑  "+(x.Feed==""?"WinGet":x.Feed)+"   ·   ":"")+x.Label+"   "+(German?x.ReasonDe:x.Reason)+"\n"+x.Id+"   "+x.Path;
         }
         void Summary()
         {
@@ -220,7 +226,7 @@ namespace Pilot
                 (timer.IsEnabled?T("   ·   Every 6 h while open","   ·   Alle 6 Std. bei geöffnetem Fenster"):"")+
                 (warnings.Length==0?"":T("   ⚠  Incomplete scan — ","   ⚠  Unvollständig — ")+string.Join(", ",warnings));
         }
-        async Task Scan(bool web)
+        async Task Scan(bool web,bool feeds=false)
         {
             if(busy)return;
             busy=true; tools.IsEnabled=false; Summary();
@@ -234,6 +240,7 @@ namespace Pilot
 
                         data.AddRange(extra);
                     }
+                    if(feeds)Releases.Check(data,errors.Add);
                     Safety.Apply(data);
                     try {History.Record(data.Count,data.Count(x=>Matches(x,1)),errors.Count>0,web);}
                     catch(Exception){errors.Add(T("History unavailable","Verlauf nicht verfügbar"));}

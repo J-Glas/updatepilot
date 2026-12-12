@@ -51,14 +51,23 @@ namespace Pilot
                 return key != null;
         }
 
-        internal static RebootSignal ReadRebootSignals(Func<string,bool> keyExists)
+        static bool InspectionFailed(Exception e) => e is ManagementException || e is COMException ||
+            e is UnauthorizedAccessException || e is System.Security.SecurityException ||
+            e is InvalidOperationException || e is TimeoutException;
+
+        internal static void ReadRebootSignals(Snapshot state,Func<string,bool> keyExists)
         {
-            var signals=RebootSignal.None;
-            if(keyExists(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending"))
-                signals|=RebootSignal.Cbs;
-            if(keyExists(@"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired"))
-                signals|=RebootSignal.WindowsUpdate;
-            return signals;
+            state.RebootSignals=RebootSignal.None;
+            void ReadKey(RebootSignal signal,string path)
+            {
+                try
+                {
+                    if(keyExists(path))state.RebootSignals|=signal;
+                }
+                catch(Exception e) when(InspectionFailed(e)){state.Partial=true;}
+            }
+            ReadKey(RebootSignal.Cbs,@"SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending");
+            ReadKey(RebootSignal.WindowsUpdate,@"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired");
         }
 
         public static void Apply(List<Item> items)
@@ -84,11 +93,9 @@ namespace Pilot
                 });
                 Read("SELECT ProcessId FROM Win32_Service WHERE State = 'Running'",
                     row => state.Services.Add((uint)row["ProcessId"]));
-                state.RebootSignals=ReadRebootSignals(Pending);
+                ReadRebootSignals(state,Pending);
             }
-            catch (Exception e) when (e is ManagementException || e is COMException ||
-                e is UnauthorizedAccessException || e is System.Security.SecurityException ||
-                e is InvalidOperationException || e is TimeoutException)
+            catch (Exception e) when (InspectionFailed(e))
             {
                 state.Partial = true;
             }

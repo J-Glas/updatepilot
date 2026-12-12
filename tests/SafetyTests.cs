@@ -75,12 +75,15 @@ namespace Pilot
             var items=new List<Item>{item};
             var snapshot=new Safety.Snapshot();
             snapshot.AddProcess(new Safety.Activity{Name="unrelated.exe"});
-            void Evaluate(RebootSignal expected)
+            void Evaluate(RebootSignal expected,string unreadable=null)
             {
-                snapshot.RebootSignals=Safety.ReadRebootSignals(registry.Contains);
+                snapshot.Partial=false;
+                Safety.ReadRebootSignals(snapshot,path=>path==unreadable
+                    ? throw new UnauthorizedAccessException() : registry.Contains(path));
                 Safety.Evaluate(items,snapshot);
                 if(item.RebootSignals!=expected || item.RestartPending!=(expected!=RebootSignal.None) ||
-                    item.OnHold!=(expected!=RebootSignal.None))throw new Exception("Restart signal detection: "+expected);
+                    item.OnHold!=(expected!=RebootSignal.None) || snapshot.Partial!=(unreadable!=null))
+                    throw new Exception("Restart signal detection: "+expected);
             }
             Evaluate(RebootSignal.None);
             registry.Add(cbs);
@@ -95,6 +98,13 @@ namespace Pilot
             if(!item.Reason.Contains("CBS: RebootPending") || !item.Reason.Contains("RebootRequired") ||
                 !item.ReasonDe.Contains("CBS: RebootPending") || !item.ReasonDe.Contains("RebootRequired"))
                 throw new Exception("Both restart signals must be named in both languages");
+            Evaluate(RebootSignal.Cbs,update);
+            Check(item,"Deferred","CBS: RebootPending");
+            Evaluate(RebootSignal.WindowsUpdate,cbs);
+            Check(item,"Deferred","Windows Update (RebootRequired)");
+            registry.Remove(cbs);
+            Evaluate(RebootSignal.None,update);
+            Check(item,"Review","could not be checked");
         }
     }
 }

@@ -33,6 +33,21 @@ Available Upgrades:
             if (items.Count != 1 || user.Available != "2.0" || user.PackageId != "Example.Tool")
                 throw new Exception("Product match failed.");
 
+            const string teams = @"(1/1) Microsoft Teams [MICROSOFT.TEAMS]
+Version: 1.0
+Package Family Name: MSTEAMS_8WEKYB3D8BBWE
+Installed Scope: user
+Available Upgrades:
+  winget [2.0]
+";
+            var msix=new Item{Id="MSTeams_8wekyb3d8bbwe",Kind="MSIX",Source="Store",Scope="User",Version="1.0"};
+            items.Clear();
+            items.Add(msix);
+            Inventory.ParseDetails(teams,items);
+            if(items.Count!=1 || !msix.WinGetCandidate || msix.Available!="2.0" ||
+                !UpdateGuide.Steps(msix,false).Contains("After all calls end"))
+                throw new Exception("Teams package identity must be case-insensitive.");
+
             foreach (string invalid in new[] { "Name Id Version", fixture.Replace("1/1", "1/2"),
                 fixture.Replace("Example.Tool", "Example…"), fixture.Replace("winget", "other") })
             {

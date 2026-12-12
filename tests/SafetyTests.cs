@@ -14,6 +14,7 @@ namespace Pilot
 
         public static void Run()
         {
+            RestartSignals();
             var shell = new Item { Name = "PowerShell 7-x64", Version = "7.5.5", Kind = "MSI", Scope = "Machine" };
             var msix = new Item { Id = "Microsoft.PowerShell_8wekyb3d8bbwe", Version = "7.7.1", Kind = "MSIX", Scope = "User" };
             var all = new Item { Id = "ArtCraft.WordCraft", Scope = "Machine" };
@@ -55,13 +56,45 @@ namespace Pilot
             state.Processes.Add(new Safety.Activity { Id = 1, Name = "unrelated.exe" });
             Safety.Evaluate(items, state);
             Check(user, "Review", "could not be checked");
-            state.Reboot = true;
+            state.RebootSignals = RebootSignal.Cbs;
             Safety.Evaluate(items, state);
             Check(user, "Deferred", "restart");
             state.Processes.Add(new Safety.Activity { Id = 2, Name = "wordcraft.exe" });
             Safety.Evaluate(items, state);
             Check(user, "Running", "process");
             Check(all, "Conflict", "active");
+        }
+
+        static void RestartSignals()
+        {
+            const string cbs=@"SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending";
+            const string update=@"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired";
+            const string pendingRename=@"SYSTEM\CurrentControlSet\Control\Session Manager\PendingFileRenameOperations";
+            var registry=new HashSet<string>{pendingRename};
+            var item=new Item{Name="Editor",Version="1",Available="2"};
+            var items=new List<Item>{item};
+            var snapshot=new Safety.Snapshot();
+            snapshot.AddProcess(new Safety.Activity{Name="unrelated.exe"});
+            void Evaluate(RebootSignal expected)
+            {
+                snapshot.RebootSignals=Safety.ReadRebootSignals(registry.Contains);
+                Safety.Evaluate(items,snapshot);
+                if(item.RebootSignals!=expected || item.RestartPending!=(expected!=RebootSignal.None) ||
+                    item.OnHold!=(expected!=RebootSignal.None))throw new Exception("Restart signal detection: "+expected);
+            }
+            Evaluate(RebootSignal.None);
+            registry.Add(cbs);
+            Evaluate(RebootSignal.Cbs);
+            Check(item,"Deferred","CBS: RebootPending");
+            registry.Remove(cbs);
+            registry.Add(update);
+            Evaluate(RebootSignal.WindowsUpdate);
+            Check(item,"Deferred","Windows Update (RebootRequired)");
+            registry.Add(cbs);
+            Evaluate(RebootSignal.Cbs|RebootSignal.WindowsUpdate);
+            if(!item.Reason.Contains("CBS: RebootPending") || !item.Reason.Contains("RebootRequired") ||
+                !item.ReasonDe.Contains("CBS: RebootPending") || !item.ReasonDe.Contains("RebootRequired"))
+                throw new Exception("Both restart signals must be named in both languages");
         }
     }
 }

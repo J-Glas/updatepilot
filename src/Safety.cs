@@ -7,6 +7,9 @@ using Microsoft.Win32;
 
 namespace Pilot
 {
+    [Flags]
+    internal enum RebootSignal { None=0, Cbs=1, WindowsUpdate=2 }
+
     // This snapshot has no authority to approve an installation.
     internal static class Safety
     {
@@ -20,7 +23,9 @@ namespace Pilot
         {
             public readonly List<Activity> Processes = new List<Activity>();
             public readonly HashSet<uint> Services = new HashSet<uint>();
-            public bool Partial, Reboot;
+            public bool Partial;
+            public RebootSignal RebootSignals;
+            public bool Reboot => RebootSignals!=RebootSignal.None;
 
             internal void AddProcess(Activity process)
             {
@@ -46,6 +51,16 @@ namespace Pilot
                 return key != null;
         }
 
+        internal static RebootSignal ReadRebootSignals(Func<string,bool> keyExists)
+        {
+            var signals=RebootSignal.None;
+            if(keyExists(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending"))
+                signals|=RebootSignal.Cbs;
+            if(keyExists(@"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired"))
+                signals|=RebootSignal.WindowsUpdate;
+            return signals;
+        }
+
         public static void Apply(List<Item> items)
         {
             Evaluate(items, Capture());
@@ -69,10 +84,7 @@ namespace Pilot
                 });
                 Read("SELECT ProcessId FROM Win32_Service WHERE State = 'Running'",
                     row => state.Services.Add((uint)row["ProcessId"]));
-                state.Reboot = Pending(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending")
-                    || Pending(@"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired");
-                using(var session=Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Session Manager"))
-                    state.Reboot |= ((session?.GetValue("PendingFileRenameOperations") as string[])?.Length ?? 0)>0;
+                state.RebootSignals=ReadRebootSignals(Pending);
             }
             catch (Exception e) when (e is ManagementException || e is COMException ||
                 e is UnauthorizedAccessException || e is System.Security.SecurityException ||
@@ -167,7 +179,7 @@ namespace Pilot
             var parents = new HashSet<uint>(state.Processes.Select(p => p.Parent));
             foreach (var item in items)
             {
-                item.RestartPending=state.Reboot;
+                item.RebootSignals=state.RebootSignals;
                 var matches = Running(item,state,Array.Empty<string>());
                 if (mixedShell && Shell(item))
                     Mark(item, "Conflict",
@@ -193,8 +205,9 @@ namespace Pilot
                             "Ein Prozess passt zu dieser App. Warten Sie, bis er beendet ist.");
                 }
                 else if (state.Reboot)
-                    Mark(item, "Deferred", "Windows reports a pending restart. Check again after your next restart.",
-                        "Windows meldet einen ausstehenden Neustart. Prüfen Sie nach dem nächsten Neustart erneut.");
+                    Mark(item, "Deferred",
+                        UpdateText.Explanation(Decision.DeferRebootPending,false,state.RebootSignals),
+                        UpdateText.Explanation(Decision.DeferRebootPending,true,state.RebootSignals));
                 else if (NeedsMaintenance(item))
                     Mark(item, "Deferred", "Ollama needs approved maintenance to protect model workloads.",
                         "Zum Schutz laufender Modelle benötigt Ollama eine genehmigte Wartung.");

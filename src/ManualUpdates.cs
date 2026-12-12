@@ -92,6 +92,7 @@ namespace Pilot
         internal UpdateState State;
         internal UpdateDetail Detail;
         internal Decision? Decision;
+        internal RebootSignal RebootSignals;
         internal string Package="", OldVersion="", TargetVersion="", ObservedVersion="";
         internal bool Verified;
         internal int? ExitCode;
@@ -167,7 +168,8 @@ namespace Pilot
                     if(activity!=null && Safety.IsRunning(selected,activity,Array.Empty<string>()))
                         return Stop(Decision.DeferRunning);
                     if(candidates.Count>0 && eligible.Count==0)return Stop(Decision.BlockScopeConflict);
-                    if(activity?.Reboot==true)return Stop(Decision.DeferRebootPending);
+                    if(activity?.Reboot==true)
+                    {result.RebootSignals=activity.RebootSignals;return Stop(Decision.DeferRebootPending);}
                     return Stop(Decision.BlockUnknownInstaller);
                 }
                 var profile=eligible[0];
@@ -201,9 +203,15 @@ namespace Pilot
                     {reason=Decision.BlockVersionConflict;result.Detail=UpdateDetail.UnknownVersion;return null;}
                     if(item.Version!=result.OldVersion || !Same(item.Id,profile.InstalledId) || !Same(item.PackageId,profile.Package))
                     {reason=Decision.BlockVersionConflict;return null;}
-                    var evidence=Assess(item,profile,inspection,winget.Conditions(item,profile),false,confirmed);
+                    var conditions=winget.Conditions(item,profile);
+                    var evidence=Assess(item,profile,inspection,conditions,false,confirmed);
                     var restriction=Review.CheckRestrictions(evidence);
-                    if(restriction.HasValue){reason=restriction.Value;return evidence;}
+                    if(restriction.HasValue)
+                    {
+                        reason=restriction.Value;
+                        if(reason==Decision.DeferRebootPending)result.RebootSignals=conditions.Activity.RebootSignals;
+                        return evidence;
+                    }
                     if(!evidence.Visible || !evidence.Online)
                     {reason=Decision.BlockInsufficientInformation;return evidence;}
                     if(!evidence.UpgradeVerified || evidence.Version==evidence.Target)
@@ -211,8 +219,10 @@ namespace Pilot
                     progress(UpdateState.Verifying);
                     bool artifact=winget.Verify(inspection,profile,progress,cancel);
                     cancel.ThrowIfCancellationRequested();
-                    evidence=Assess(item,profile,inspection,winget.Conditions(item,profile),artifact,confirmed);
+                    conditions=winget.Conditions(item,profile);
+                    evidence=Assess(item,profile,inspection,conditions,artifact,confirmed);
                     reason=Review.Assess(evidence);
+                    if(reason==Decision.DeferRebootPending)result.RebootSignals=conditions.Activity.RebootSignals;
                     return evidence;
                 }
 

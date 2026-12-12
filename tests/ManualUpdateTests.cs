@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using System.Windows;
+using System.Windows.Controls;
 
 namespace Pilot
 {
@@ -171,6 +173,17 @@ namespace Pilot
             VendorMetadata.Suggest(advisory,new Version(1,1,0),"Vendor");
             desktop.Display(new List<Item>{advisory});
             Expect(advisory.HasUpdate && desktop.SelectedUpdates()==null,"vendor advisory entered the WinGet queue");
+            var root=(DockPanel)desktop.Content;
+            var grid=root.Children.OfType<DataGrid>().Single();
+            var footer=(DockPanel)root.Children.OfType<Border>().Single().Child;
+            var actions=footer.Children.OfType<StackPanel>().Single().Children.OfType<Button>().ToArray();
+            Expect(!actions[0].IsEnabled && actions[1].Visibility==Visibility.Visible,"vendor advisory guide is not available");
+            var noUpdate=new Item{Name="No available update"};
+            desktop.Display(new List<Item>{item,noUpdate});
+            grid.SelectedItem=noUpdate;
+            grid.SelectedItems.Add(item);
+            Expect(grid.SelectedItem==noUpdate && actions[0].IsEnabled &&
+                actions[1].Visibility==Visibility.Collapsed,"mixed selection shows a guide for a row with no update");
             desktop.Display(new List<Item>{item});
             var queue=desktop.SelectedUpdates();
             Expect(queue!=null && queue.RunItem(0,_=>true,_=>{},default).Decision==Decision.DeferRunning &&

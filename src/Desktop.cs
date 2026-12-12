@@ -21,7 +21,7 @@ namespace Pilot
         bool dark, busy, online, notified;
         bool updating;
         readonly ManualUpdates manualUpdates;
-        Button updateNow;
+        Button updateNow, howToUpdate;
         Tray tray;
         Theme choice=Appearance.Load();
         bool contrast;
@@ -186,9 +186,12 @@ namespace Pilot
             }
         }
 
+        Item GuideItem => grid.SelectedItem is Item item && item.HasUpdate ? item : null;
+
         void Guide()
         {
-            if(!(grid.SelectedItem is Item item) || !Matches(item,1))return;
+            var item=GuideItem;
+            if(item==null)return;
             var text=new TextBox{Text=UpdateGuide.Steps(item,German),IsReadOnly=true,TextWrapping=TextWrapping.Wrap,
                 VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Background=grid.Background,Foreground=Foreground,
                 FontSize=15,Padding=new Thickness(22),BorderThickness=new Thickness(0)};
@@ -262,7 +265,7 @@ namespace Pilot
             ThemePicker();
             guidePanel.Children.Clear();
             updateNow=ActionButton(guidePanel,T("Update now","Jetzt aktualisieren"),UpdateSelected,true);
-            ActionButton(guidePanel,T("How to update","Update-Anleitung"),Guide);
+            howToUpdate=ActionButton(guidePanel,T("How to update","Update-Anleitung"),Guide);
             ActionButton(tools,German?"English":"Deutsch",()=>{German=!German;Render();});
             ActionButton(tools,T("History","Verlauf"),()=>History.Open(this));
             ActionButton(tools,T("More sources","Weitere Quellen"),async ()=>{
@@ -321,9 +324,10 @@ namespace Pilot
         void Describe()
         {
             var x=grid.SelectedItem as Item;
-            bool hasSelection=grid.SelectedItems.Cast<Item>().Any(item=>item.HasUpdate);
-            guidePanel.Visibility=hasSelection?Visibility.Visible:Visibility.Collapsed;
-            if(updateNow!=null)updateNow.IsEnabled=SelectedWinGetItems().Any() && !busy && !updating;
+            bool hasWinGet=SelectedWinGetItems().Any(), hasGuide=GuideItem!=null;
+            guidePanel.Visibility=hasWinGet || hasGuide?Visibility.Visible:Visibility.Collapsed;
+            if(updateNow!=null)updateNow.IsEnabled=hasWinGet && !busy && !updating;
+            if(howToUpdate!=null)howToUpdate.Visibility=hasGuide?Visibility.Visible:Visibility.Collapsed;
             string reason=x==null?"":German?x.ReasonDe:x.Reason;
             if(x!=null && !x.HasUpdate && (x.Status=="Deferred" || x.Status=="Review"))
                 reason=online?T("No update reported in this scan.","Bei dieser Prüfung wurde kein Update gemeldet."):

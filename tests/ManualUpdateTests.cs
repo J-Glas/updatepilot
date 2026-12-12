@@ -167,6 +167,10 @@ namespace Pilot
             var fake=new FakeWinGet(item);
             fake.Host.Activity.Processes.Add(new Safety.Activity{Name="EditorHost.exe"});
             var desktop=new Desktop(new ManualUpdates(fake,new[]{Profile()})){TestMode=true};
+            var advisory=new Item{Name="Vendor advisory",Version="1.0.0"};
+            VendorMetadata.Suggest(advisory,new Version(1,1,0),"Vendor");
+            desktop.Display(new List<Item>{advisory});
+            Expect(advisory.HasUpdate && desktop.SelectedUpdates()==null,"vendor advisory entered the WinGet queue");
             desktop.Display(new List<Item>{item});
             var queue=desktop.SelectedUpdates();
             Expect(queue!=null && queue.RunItem(0,_=>true,_=>{},default).Decision==Decision.DeferRunning &&

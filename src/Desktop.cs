@@ -199,9 +199,12 @@ namespace Pilot
             window.ShowDialog();
         }
 
+        IEnumerable<Item> SelectedWinGetItems() =>
+            grid.SelectedItems.Cast<Item>().Where(x=>x.HasUpdate && x.WinGetCandidate);
+
         internal ManualQueue SelectedUpdates()
         {
-            var selected=grid.SelectedItems.Cast<Item>().Where(x=>x.HasUpdate).ToList();
+            var selected=SelectedWinGetItems().ToList();
             return busy || updating || selected.Count==0 ? null : new ManualQueue(this,selected,manualUpdates);
         }
 
@@ -320,7 +323,7 @@ namespace Pilot
             var x=grid.SelectedItem as Item;
             bool hasSelection=grid.SelectedItems.Cast<Item>().Any(item=>item.HasUpdate);
             guidePanel.Visibility=hasSelection?Visibility.Visible:Visibility.Collapsed;
-            if(updateNow!=null)updateNow.IsEnabled=hasSelection && !busy && !updating;
+            if(updateNow!=null)updateNow.IsEnabled=SelectedWinGetItems().Any() && !busy && !updating;
             string reason=x==null?"":German?x.ReasonDe:x.Reason;
             if(x!=null && !x.HasUpdate && (x.Status=="Deferred" || x.Status=="Review"))
                 reason=online?T("No update reported in this scan.","Bei dieser Prüfung wurde kein Update gemeldet."):

@@ -127,6 +127,7 @@ namespace Pilot
             var parents = new HashSet<uint>(state.Processes.Select(p => p.Parent));
             foreach (var item in items)
             {
+                item.RestartPending=state.Reboot;
                 var names = new HashSet<string>(Aliases(item).Select(n => n + ".exe"), StringComparer.OrdinalIgnoreCase);
                 string folder = item.Path.Trim().TrimEnd('\\') + "\\";
                 var matches = state.Processes.Where(p => names.Contains(p.Name) ||

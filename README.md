@@ -1,10 +1,10 @@
 # UpdatePilot
 
-Private Windows 11 x64 monitor preview 0.1.0-preview.2. All rights reserved.
+Private Windows 11 x64 monitor preview 0.1.0-preview.3. All rights reserved.
 
-Run `pwsh -NoProfile -File build.ps1 -Test` from the repository root. Use Visual Studio Build Tools with Roslyn, .NET Framework 4.8 and PowerShell 7. Start `out/preview2/UpdatePilot.exe` as a standard user. The portable copy needs no setup.
+Run `pwsh -NoProfile -File build.ps1 -Test` from the repository root. Use Visual Studio Build Tools with Roslyn, .NET Framework 4.8 and PowerShell 7. Start `out/preview3/UpdatePilot.exe` as a standard user. The portable copy needs no setup.
 
-For a Start menu entry, run `out/preview2/UpdatePilotSetup.exe`. Keep that setup file. Remove the optional daily check before removal. Run the same setup again to remove the matching application. Setup rejects changed files and elevated sessions.
+For a Start menu entry, run `out/preview3/UpdatePilotSetup.exe`. Keep that setup file. Remove the optional daily check before removal. Run the same setup again to remove the matching application. Setup rejects changed files and elevated sessions.
 
 1. Inspect local registrations. Select a row to read the protection decision.
 2. Select **Check updates** for an online WinGet check. A local scan clears update data.

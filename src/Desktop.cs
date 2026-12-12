@@ -261,7 +261,8 @@ namespace Pilot
             Column(T("Installed","Installiert"),"Version",15);
             Column(T("Available","Verfügbar"),"Available",15);
             Column(T("Source","Quelle"),"Source",14);
-            Column(T("Protection","Schutz"),"Label",18);
+            Column("Status","Label",21);
+            grid.Columns.Last().MinWidth=185;
             Filters(); Filter(); Summary();
         }
         void Filters()
@@ -276,8 +277,8 @@ namespace Pilot
                 ActionButton(filters,labels[i]+"  "+rows.Count(x=>Matches(x,k)),()=>{mode=k;Filters();Filter();},mode==k);
             }
         }
-        internal static bool Matches(Item x,int k) => k==0 || k==1 && !string.IsNullOrEmpty(x.Available)
-           || k==2 && x.Status=="Running" || k==3 && x.Status=="Conflict" || k==4 && x.Status=="Deferred";
+        internal static bool Matches(Item x,int k) => k==0 || k==1 && x.HasUpdate
+           || k==2 && x.Status=="Running" || k==3 && x.Status=="Conflict" || k==4 && x.OnHold;
         internal static bool Contains(Item x,string term) =>
            (x.Name+" "+x.Id+" "+x.Publisher+" "+x.Source).IndexOf(term.Trim(),StringComparison.CurrentCultureIgnoreCase)>=0;
         internal void Display(List<Item> list)
@@ -295,13 +296,21 @@ namespace Pilot
         {
             var x=grid.SelectedItem as Item;
             guidePanel.Visibility=x!=null && Matches(x,1)?Visibility.Visible:Visibility.Collapsed;
+            string reason=x==null?"":German?x.ReasonDe:x.Reason;
+            if(x!=null && !x.HasUpdate && (x.Status=="Deferred" || x.Status=="Review"))
+                reason=online?T("No update reported in this scan.","Bei dieser Prüfung wurde kein Update gemeldet."):
+                    T("Select Check updates to look for new versions.","Mit Updates suchen nach neuen Versionen suchen.");
             details.Text=x==null?T("No matching entries.","Keine passenden Einträge."):
               x.Name+"   ·   "+x.Kind+"   ·   "+x.Scope+"   ·   "+x.Publisher+"\n"+
-              (Matches(x,1)?"↑  "+(x.Feed==""?"WinGet":x.Feed)+"   ·   ":"")+x.Label+"   "+(German?x.ReasonDe:x.Reason)+"\n"+x.Id+"   "+x.Path;
+              (Matches(x,1)?"↑  "+(x.Feed==""?"WinGet":x.Feed)+"   ·   ":"")+x.Label+"   "+reason+"\n"+x.Id+"   "+x.Path;
         }
         void Summary()
         {
-            note.Text=T("◈  Monitor only   ·   No installation","◈  Nur überwachen   ·   Keine Installation")+"   ·   "+
+            var restart=rows.Any(x=>x.RestartPending);
+            note.Text=(restart?T("↻  Windows restart pending. Save your work, restart when ready, then check again.",
+                "↻  Windows-Neustart ausstehend. Arbeit speichern, bei Gelegenheit neu starten und erneut prüfen.")+"\n":"")+
+                T("◈  Manual updates only. This preview cannot install software.",
+                  "◈  Nur manuelle Updates. Diese Vorschau kann keine Software installieren.")+"   ·   "+
                 (busy?T("Scanning…","Prüfung läuft…"):(online?"WinGet":T("Local inventory","Lokaler Bestand"))+"   "+(scanned==default?"":scanned.ToString("t")))+
                 (Pause.Current()?T("   Ⅱ  Automation paused","   Ⅱ  Automatik pausiert"):timer.IsEnabled?T("   ·   Every 6 h while open","   ·   Alle 6 Std. bei geöffnetem Fenster"):"")+
                 (warnings.Length==0?"":T("   ⚠  Incomplete scan — ","   ⚠  Unvollständig — ")+string.Join(", ",warnings));

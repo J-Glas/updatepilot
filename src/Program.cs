@@ -4,7 +4,7 @@ using System.Threading;
 using System.Windows;
 using System.Reflection;
 [assembly: AssemblyVersion("0.1.0.0")]
-[assembly: AssemblyInformationalVersion("0.1.0-preview.2")]
+[assembly: AssemblyInformationalVersion("0.1.0-preview.3")]
 namespace Pilot
 {
     internal sealed class Item
@@ -24,9 +24,22 @@ namespace Pilot
         public string Status { get; set; } = "";
         public string Reason { get; set; } = "";
         public string ReasonDe { get; set; } = "";
-        public string Label => Desktop.German
-            ? Status=="Running" ? "▶  Aktiv" : Status=="Conflict" ? "⚠  Konflikt" : Status=="Deferred" ? "Ⅱ  Zurückgestellt" : "◇  Prüfen"
-            : Status=="Running" ? "▶  Running" : Status=="Conflict" ? "⚠  Conflict" : Status=="Deferred" ? "Ⅱ  Deferred" : "◇  Review";
+        public bool RestartPending {get;set;}
+        public bool HasUpdate => !string.IsNullOrWhiteSpace(Available);
+        public bool OnHold => HasUpdate && Status=="Deferred";
+        public string Label
+        {
+            get
+            {
+                bool de=Desktop.German;
+                if(Status=="Running")return de?"▶  Aktiv":"▶  Running";
+                if(Status=="Conflict")return de?"⚠  Konflikt":"⚠  Conflict";
+                if(!HasUpdate)return de?"◇  Erfasst":"◇  Listed";
+                if(OnHold && RestartPending)return de?"↻  Neustart ausstehend":"↻  Restart pending";
+                if(OnHold)return de?"Ⅱ  Wartung nötig":"Ⅱ  Maintenance";
+                return de?"◇  Manuell prüfen":"◇  Manual review";
+            }
+        }
     }
     internal static class Program
     {

@@ -1,3 +1,7 @@
+# 0.1.0-preview.3
+
+Show the reason for a pending restart. Exclude registrations without an available version from the deferred count.
+
 # 0.1.0-preview.2
 
 Follow Windows app mode by default. Keep manual theme choices. Show manual update steps for Chrome, Teams and OpenCode Desktop.

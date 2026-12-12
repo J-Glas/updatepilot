@@ -70,6 +70,10 @@ namespace Pilot
                     new Item{PackageId="Google.Chrome.EXE",Name="Example Editor",Version="1.2",Available="1.3",Source="WinGet",Status="Running",Reason="A process matches this app. Wait for it to finish."},
                     new Item{Name="Example Browser",Version="2.1",Source="Registry",Status="Review"}
                 };
+                var snapshot=new Safety.Snapshot{Reboot=true};
+                Safety.Evaluate(fixture,snapshot);
+                if(fixture.Count(i=>Desktop.Matches(i,4))!=1 || !fixture[0].Label.Contains(language?"Neustart":"Restart")
+                   || fixture[1].OnHold)throw new Exception("Only real candidates can be deferred");
                 win.Display(fixture);
                 win.UpdateLayout();
                 win.Dispatcher.Invoke(()=>{},System.Windows.Threading.DispatcherPriority.ApplicationIdle);
@@ -78,13 +82,16 @@ namespace Pilot
                 var encoder=new PngBitmapEncoder();
                 encoder.Frames.Add(BitmapFrame.Create(bitmap));
                 using(var file=File.Create("out/layout.png"))encoder.Save(file);
+                snapshot.Reboot=false;
+                Safety.Evaluate(fixture,snapshot);
+                if(fixture.Any(i=>i.OnHold || i.RestartPending))throw new Exception("Stale restart warning");
                 win.Close();
                 Console.WriteLine("PASS themes, update guides, rechecks, outcomes, safety, inventory, filters and window layout");
                 if(args.Contains("--live")){
                     LiveWindow.Verify();
                     if(!Automation.Preview(false).Contains("SafeUpdates"))return 1;
                     var list=Program.Scan(true,w=>Console.WriteLine("Warning "+w));
-                    Console.WriteLine($"Entries {list.Count}, updates {list.Count(i=>Desktop.Matches(i,1))}, active {list.Count(i=>Desktop.Matches(i,2))}");
+                    Console.WriteLine($"Entries {list.Count}, updates {list.Count(i=>Desktop.Matches(i,1))}, on hold {list.Count(i=>i.OnHold)}, restart pending {list.Any(i=>i.RestartPending)}");
                     if(args.Contains("--feeds")){
                         bool failed=false;
                         VendorMetadata.Check(list,w=>{failed=true; Console.WriteLine("Feed warning "+w);});

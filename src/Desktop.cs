@@ -334,7 +334,7 @@ namespace Pilot
                 reason=online?T("No update reported in this scan.","Bei dieser Prüfung wurde kein Update gemeldet."):
                     T("Select Check updates to look for new versions.","Mit Updates suchen nach neuen Versionen suchen.");
             details.Text=x==null?T("No matching entries.","Keine passenden Einträge."):
-              x.Name+"   ·   "+x.Kind+"   ·   "+x.Scope+"   ·   "+x.Publisher+"\n"+
+              Providers.Label(x,German)+"   ·   "+x.Name+"   ·   "+x.Kind+"   ·   "+x.Scope+"   ·   "+x.Publisher+"\n"+
               (Matches(x,1)?"↑  "+(x.Feed==""?"WinGet":x.Feed)+"   ·   ":"")+x.Label+"   "+reason+"\n"+x.Id+"   "+x.Path;
         }
         void Summary()

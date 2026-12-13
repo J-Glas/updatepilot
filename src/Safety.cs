@@ -171,8 +171,8 @@ namespace Pilot
 
         internal static bool NeedsMaintenance(Item item) => Is(item, "Ollama", "Ollama.Ollama");
 
-        static bool MixedShell(IEnumerable<Item> items) => items.Any(i => Shell(i) && i.Kind == "MSIX")
-                && items.Any(i => Shell(i) && i.Scope == "Machine" && i.Kind != "MSIX");
+        static bool MixedShell(IEnumerable<Item> items) => items.Any(i => Shell(i) && ReviewedPackages.Same(i.Kind,"MSIX"))
+                && items.Any(i => Shell(i) && ReviewedPackages.Same(i.Scope,"Machine") && !ReviewedPackages.Same(i.Kind,"MSIX"));
 
         static bool MachineWordCraft(Item item) => Is(item, "WordCraft", "ArtCraft.WordCraft") &&
             item.Scope.Equals("Machine",StringComparison.OrdinalIgnoreCase);

@@ -1,8 +1,12 @@
+## #6 · Review manual LocalSend and OpenCode CLI updates
+
+OpenCode Desktop can terminate processes. Teams Store identity and Chrome user versus machine registration need separate reviews. All three remain blocked. Manifest format changes block installation.
+
 # Open limits
 
 - WinGet must support English detailed output. Source failure gives an incomplete scan. Some registrations lack version, path or scope. A candidate is advisory. Local-only scans have no update data.
 - The current user and machine registry do not provide full SYSTEM context. The app has no verified COM update provider, general vendor discovery or installed manager integrations beyond WinGet.
-- The manual queue requires an independently reviewed profile and artifact verification. No such profile is shipped. The Windows build, fake WinGet and unit tests, and off-screen WPF layout check passed at `fe476c2`. Real WinGet, live inventory and feeds, and visual/manual UI review remain unverified for issue #1.
+- The manual queue requires an independently reviewed profile and artifact verification. Issue #1 shipped no profiles. The Windows build, fake WinGet and unit tests, and off-screen WPF layout check passed at `fe476c2`. Real WinGet, live inventory and feeds, and visual/manual UI review remain unverified for issue #1.
 - The owner reported a false restart warning that persisted after a restart and Windows Update. Pending file renames no longer block updates; CBS `RebootPending` and Windows Update `RebootRequired` still defer and are named in the UI. The Windows build, automated regressions (including simulated registry-read failures), and off-screen banner check passed at `60b15c5`. A real registry-read failure and interactive visuals remain unverified.
 - Process and service inspection can be incomplete, and aliases and shared folders can affect results. The evidence can age between the last check and handoff. There is no rollback, Restart Manager inspection or live workload probe. WinGet download and install phases can be opaque after handoff; the queue does not invent percentages or interrupt the installer.
 - Daily task writes need VM verification. The task skips a busy session and needs a stable path. Remove it before moving the executable. Session preferences reset at exit.

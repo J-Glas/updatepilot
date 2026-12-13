@@ -224,6 +224,9 @@ namespace Pilot
                 else if (state.Partial || state.Processes.Count == 0)
                     Mark(item, "Review", "Some processes or services could not be checked. No installation is approved.",
                         "Einige Prozesse oder Dienste konnten nicht geprüft werden. Keine Installation ist freigegeben.");
+                else if(ReviewedPackages.Resolve(item)!=null)
+                    Mark(item,"Review","Manual update. Verify the installer and confirm before installation.",
+                        "Manuelles Update. Installer prüfen und vor der Installation bestätigen.");
                 else
                     Mark(item, "Review", "No approved installer profile. Check the source, scope and installer behavior.",
                         "Kein freigegebenes Installationsprofil. Prüfen Sie Quelle, Geltungsbereich und Installationsverhalten.");

@@ -32,6 +32,7 @@ namespace Pilot
             public bool Verify(ManualInspection inspection,ManualProfile profile,Action<UpdateState> progress,CancellationToken cancel)
             {
                 Verifications++;
+                if(profile.Delegated)inspection.ManifestHash=new string('A',64);
                 progress(UpdateState.Downloading);
                 BeforeVerify?.Invoke();
                 return Artifact;
@@ -214,6 +215,29 @@ namespace Pilot
 
         internal static void Run()
         {
+            foreach(bool local in new[]{true,false})
+            {
+                var app=Candidate("1.2.3");
+                app.PackageId=local?ReviewedPackages.Local:ReviewedPackages.Code;
+                app.Id="User/Registry64/"+(local?ReviewedPackages.LocalKey:ReviewedPackages.CodeKey);
+                app.Kind=local?"inno":"portable";
+                app.Publisher=local?"Tien Do Nam":"OpenCode";
+                app.Available="1.3.0";
+                var fake=new FakeWinGet(app);
+                var after=new Item{Source="Registry",Id=app.Id,Kind=app.Kind,Publisher=app.Publisher,Scope="User",Version=app.Available};
+                fake.Installed=new[]{after};
+                var engine=new ManualUpdates(fake,Array.Empty<ManualProfile>(),true);
+                Expect(engine.Run(app,p=>false,_=>{},default).State==UpdateState.Cancelled && fake.Calls==0,"consent");
+                Expect(engine.Run(app,p=>true,_=>{},default).Verified && fake.Calls==1,"catalog handoff");
+                Expect(fake.Arguments.Contains("--version 1.3.0 --scope user") &&
+                    (!local || fake.Arguments.Contains("/NOCLOSEAPPLICATIONS") && !fake.Arguments.Contains("/FORCECLOSEAPPLICATIONS")),"switches");
+                app.Available="1.2.2";
+                Expect(ReviewedPackages.Resolve(app)==null,"downgrade");
+                app.Available="1.4.0";
+                Expect(ReviewedPackages.Resolve(app)!=null,"next release");
+                app.Publisher="Other";
+                Expect(ReviewedPackages.Resolve(app)==null,"publisher drift");
+            }
             RunningIsDeferred();
             OutcomesAndExactArguments();
             RechecksAndConsent();

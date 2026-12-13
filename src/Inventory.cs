@@ -88,6 +88,12 @@ namespace Pilot
                                 Path = Read(entry, "InstallLocation").Trim('"'), Source = "Registry",
                                 Kind = Read(entry, "WindowsInstaller") == "1" ? "MSI" : "Unknown"
                             };
+                            if(row.Kind=="Unknown" && ReviewedPackages.Same(key,ReviewedPackages.LocalKey) &&
+                                Version.TryParse(Read(entry,"Inno Setup: Setup Version"),out _))row.Kind="inno";
+                            if(row.Kind=="Unknown" && ReviewedPackages.Same(key,ReviewedPackages.CodeKey) &&
+                                Read(entry,"WinGetInstallerType")=="portable" &&
+                                ReviewedPackages.Same(Read(entry,"WinGetPackageIdentifier"),ReviewedPackages.Code) &&
+                                ReviewedPackages.Same(Read(entry,"WinGetSourceIdentifier"),ReviewedPackages.Source))row.Kind="portable";
                             // HKCU shares this key across views. Keep distinct versions and locations.
                             if (!machine && view == RegistryView.Registry32 && items.Any(i =>
                                 i.Id == "User/Registry64/" + key && i.Version == row.Version &&
@@ -180,7 +186,7 @@ namespace Pilot
         internal static bool TrustedWinGet(string cli) =>
             !string.IsNullOrEmpty(cli) && IsDefaultSource(ReadCli(cli, "source export --name winget --disable-interactivity"));
 
-        static string ReadCli(string cli, string arguments)
+        internal static string ReadCli(string cli, string arguments)
         {
             var start = new ProcessStartInfo(cli, arguments) {
                 WorkingDirectory = Path.GetDirectoryName(cli), UseShellExecute = false, CreateNoWindow = true,

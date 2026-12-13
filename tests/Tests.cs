@@ -20,6 +20,7 @@ namespace Pilot
                     || Pause.Active(now.AddSeconds(-1).ToString("O"),now))throw new Exception("Pause");
                 SafetyTests.Run();
                 ReviewTests.Run();
+                QueueTests.Run();
                 VendorMetadataTests.Run();
                 InventoryTests.Run();
                 ManualUpdateTests.Run();

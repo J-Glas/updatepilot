@@ -1,3 +1,7 @@
+## #2 · Persist queue state and application policies
+
+Issue #2 adds an exclusive queue lease, atomic job records, retry delays, pins, exclusions, policy controls and five mode decisions. Interrupted handoffs require review. Automatic dispatch has simulated evidence only. No package has automatic approval. Scheduled scans record decisions only. Live dependency, idle and active-hours probes and notification actions remain open.
+
 ## #6 · Review manual LocalSend and OpenCode CLI updates
 
 Issue #6 adds user x64 profiles for LocalSend.LocalSend and Anomaly.OpenCode. Each update requires confirmation. WinGet checks the hash. UpdatePilot checks the registration and target version again. OpenCode Desktop can terminate processes. Teams Store identity and Chrome user versus machine registration need separate reviews. All three remain blocked. Manifest format changes block installation.

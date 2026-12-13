@@ -1,3 +1,7 @@
+## LocalSend machine scope · #6
+
+Added confirmed LocalSend machine updates. Check the installer hash for the selected scope. Show tray instructions when LocalSend is running. OpenCode CLI remains user only.
+
 ## #4 · Validate private packaging and improve Windows controls
 
 Issue #4 adds guarded Windows CI, archive checks, a dependency report, settings import and export, tray settings, local diagnostics, outcome export and a separate read-only migration preview. Private alpha remains BLOCKED. Hosted CI has no zero-cost authorization. Startup registration, task backup and restore, signing, VM installation, screen reader review and full DPI checks remain open.

@@ -44,7 +44,7 @@ namespace Pilot
             bool allUsers,bool mayNeedRestart,Func<string,Action<UpdateState>,CancellationToken,bool> verifyArtifact)
         {
             bool delegated=(technology=="inno" && package==ReviewedPackages.Local ||
-                technology=="portable" && package==ReviewedPackages.Code) && scope=="User" && architecture=="x64" &&
+                technology=="portable" && package==ReviewedPackages.Code && scope=="User") && architecture=="x64" &&
                 silent && digest==null && verifyArtifact==null;
             if(!SafeToken(package) || !SafeToken(target) || (scope!="User" && scope!="Machine") ||
                 (!delegated && ((technology!="MSI" && technology!="MSIX") || digest==null ||
@@ -67,7 +67,7 @@ namespace Pilot
             " --installer-type "+Technology.ToLowerInvariant();
         internal string Arguments => "upgrade "+Selection+" --skip-dependencies"+
             (Silent?" --silent --disable-interactivity":" --interactive")+
-            (Technology=="inno"?ReviewedPackages.Override:"")+
+            (Technology=="inno"?ReviewedPackages.LocalOverride(Scope):"")+
             (AllUsers?" --custom ALLUSERS=1":"");
     }
 

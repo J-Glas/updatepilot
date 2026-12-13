@@ -1,3 +1,7 @@
+## LocalSend machine scope · #6
+
+LocalSend supports x64 user and machine registrations. Finish transfers and exit LocalSend from the tray before a fresh scan. Use a standard user session. Verify elevation and the final registration in a disposable VM before release.
+
 ## #4 · Validate private packaging and improve Windows controls
 
 Issue #4 adds guarded Windows CI, archive checks, a dependency report, settings import and export, tray settings, local diagnostics, outcome export and a separate read-only migration preview. Review the four stacked drafts in order. Preserve existing schedules. Do not start migration or enable hosted jobs.

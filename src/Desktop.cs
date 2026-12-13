@@ -358,7 +358,8 @@ namespace Pilot
             var x=grid.SelectedItem as Item;
             bool hasWinGet=SelectedWinGetItems().Any(), hasGuide=GuideItem!=null;
             guidePanel.Visibility=hasWinGet || hasGuide?Visibility.Visible:Visibility.Collapsed;
-            if(updateNow!=null)updateNow.IsEnabled=hasWinGet && !busy && !updating;
+            if(updateNow!=null)updateNow.IsEnabled=hasWinGet && !busy && !updating &&
+                !SelectedWinGetItems().All(i=>i.Status=="Running" && ReviewedPackages.Same(i.PackageId,ReviewedPackages.Local));
             if(howToUpdate!=null)howToUpdate.Visibility=hasGuide?Visibility.Visible:Visibility.Collapsed;
             string reason=x==null?"":German?x.ReasonDe:x.Reason;
             if(x!=null && !x.HasUpdate && (x.Status=="Deferred" || x.Status=="Review"))

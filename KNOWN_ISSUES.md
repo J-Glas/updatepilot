@@ -1,3 +1,7 @@
+## LocalSend machine scope · #6
+
+Machine LocalSend can request administrator approval through the installer. A running process or conflicting user registration blocks the update. Live installer behavior remains NOT VERIFIED.
+
 ## #4 · Validate private packaging and improve Windows controls
 
 Private alpha remains BLOCKED. Hosted CI has no zero-cost authorization. Startup registration, task backup and restore, signing, VM installation, screen reader review and full DPI checks remain open.

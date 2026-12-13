@@ -1,3 +1,7 @@
+## LocalSend machine scope · #6
+
+Machine LocalSend 1.19.0 to 1.19.1 passed fake WinGet tests. The public manifest matched simulated show output. An altered machine hash failed the check. Live installation and elevation remain NOT VERIFIED.
+
 ## #4 · Validate private packaging and improve Windows controls
 
 Issue #4 adds guarded Windows CI, archive checks, a dependency report, settings import and export, tray settings, local diagnostics, outcome export and a separate read-only migration preview.

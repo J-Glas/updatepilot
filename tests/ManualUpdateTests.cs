@@ -192,6 +192,8 @@ namespace Pilot
             desktop.Show();
             var advisory=new Item{Name="Vendor advisory",Version="1.0.0"};
             VendorMetadata.Suggest(advisory,new Version(1,1,0),"Vendor");
+            var trayApp=Candidate("1.19.0","Machine");
+            trayApp.PackageId=ReviewedPackages.Local;trayApp.Status="Running";
             desktop.Display(new List<Item>{advisory});
             Expect(advisory.HasUpdate && desktop.SelectedUpdates()==null,"vendor advisory entered the WinGet queue");
             var root=(DockPanel)desktop.Content;
@@ -199,6 +201,11 @@ namespace Pilot
             var footer=(DockPanel)root.Children.OfType<Border>().Single().Child;
             var actions=footer.Children.OfType<StackPanel>().Single().Children.OfType<Button>().ToArray();
             Expect(!actions[0].IsEnabled && actions[1].Visibility==Visibility.Visible,"vendor advisory guide is not available");
+            desktop.Display(new List<Item>{trayApp});
+            Expect(!actions[0].IsEnabled,"running LocalSend button");
+            trayApp.Status="Review";
+            desktop.Display(new List<Item>{trayApp});
+            Expect(actions[0].IsEnabled,"LocalSend button after rescan");
             var noUpdate=new Item{Name="No available update"};
             desktop.Display(new List<Item>{item,noUpdate});
             grid.SelectedItem=noUpdate;
@@ -219,6 +226,40 @@ namespace Pilot
                 "scheduled action must remain a scan");
         }
 
+        static void MachineLocalSend()
+        {
+            var app=Candidate("1.19.0","Machine");
+            app.Id="Machine/Registry64/"+ReviewedPackages.LocalKey;
+            app.PackageId=ReviewedPackages.Local;app.Publisher="Tien Do Nam";app.Kind="inno";
+            app.Available="1.19.1";
+            var fake=new FakeWinGet(app);
+            var engine=new ManualUpdates(fake,Array.Empty<ManualProfile>(),true);
+            var process=new Safety.Activity{Id=9,Name="localsend_app.exe"};
+            fake.Host.Activity.AddProcess(process);
+            Safety.Evaluate(new List<Item>{app},fake.Host.Activity);
+            Expect(app.Status=="Running" && app.Reason.Contains("system tray") && app.ReasonDe.Contains("Infobereich"),"tray guidance");
+            Expect(engine.Run(app,p=>throw new Exception("running"),_=>{},default).Decision==Decision.DeferRunning &&
+                fake.Calls==0,"LocalSend in tray");
+            fake.Host.Activity.Processes.Remove(process);
+            var other=new Item{Source="Registry",Id="User/Registry64/"+ReviewedPackages.LocalKey,Scope="User"};
+            fake.Inspection.Items=new[]{app,other};
+            Expect(engine.Run(app,p=>true,_=>{},default).Decision==Decision.BlockScopeConflict && fake.Calls==0,"two scopes");
+            fake.Inspection.Items=new[]{app};
+            fake.Installed=new[]{new Item{Source="Registry",Id=app.Id,Scope="Machine",Publisher=app.Publisher,
+                Kind="inno",Version=app.Available}};
+            Expect(engine.Run(app,p=>false,_=>{},default).State==UpdateState.Cancelled && fake.Calls==0,"machine consent");
+            Expect(engine.Run(app,p=>p.Scope=="Machine",_=>{},default).Verified && fake.Calls==1,"machine confirmation");
+            Expect(fake.Arguments.Contains("--scope machine --architecture x64 --installer-type inno") &&
+                fake.Arguments.Contains("--override ") && fake.Arguments.Contains("/ALLUSERS") &&
+                !fake.Arguments.Contains("/CURRENTUSER") && !fake.Arguments.Contains("/FORCECLOSEAPPLICATIONS") &&
+                fake.Arguments.Contains("/NOCLOSEAPPLICATIONS") && fake.Arguments.Contains("/NORESTART "),"machine flags");
+            app.Scope="User";
+            Expect(ReviewedPackages.Resolve(app)==null,"scope and key disagree");
+            app.Scope="Machine";app.PackageId=ReviewedPackages.Code;app.Id="Machine/Registry64/"+ReviewedPackages.CodeKey;
+            app.Kind="portable";app.Publisher="OpenCode";
+            Expect(ReviewedPackages.Resolve(app)==null,"OpenCode remains user only");
+        }
+
         internal static void Run()
         {
             foreach(bool local in new[]{true,false})
@@ -236,7 +277,7 @@ namespace Pilot
                 Expect(engine.Run(app,p=>false,_=>{},default).State==UpdateState.Cancelled && fake.Calls==0,"consent");
                 Expect(engine.Run(app,p=>true,_=>{},default).Verified && fake.Calls==1,"catalog handoff");
                 Expect(fake.Arguments.Contains("--version 1.3.0 --scope user") &&
-                    (!local || fake.Arguments.Contains("/NOCLOSEAPPLICATIONS") && !fake.Arguments.Contains("/FORCECLOSEAPPLICATIONS")),"switches");
+                    (!local || fake.Arguments.Contains("/CURRENTUSER") && !fake.Arguments.Contains("/ALLUSERS") && fake.Arguments.Contains("/NOCLOSEAPPLICATIONS") && !fake.Arguments.Contains("/FORCECLOSEAPPLICATIONS")),"switches");
                 app.Available="1.2.2";
                 Expect(ReviewedPackages.Resolve(app)==null,"downgrade");
                 app.Available="1.4.0";
@@ -244,6 +285,7 @@ namespace Pilot
                 app.Publisher="Other";
                 Expect(ReviewedPackages.Resolve(app)==null,"publisher drift");
             }
+            MachineLocalSend();
             RunningIsDeferred();
             OutcomesAndExactArguments();
             RechecksAndConsent();

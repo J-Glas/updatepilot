@@ -87,6 +87,10 @@ namespace Pilot
                 fake.Reinventories==1,"exact upgrade and unrelated pathless process");
             Expect(fake.Arguments=="upgrade --id Example.Editor --exact --source winget --version 2 --scope user "+
                 "--architecture x64 --installer-type msi --skip-dependencies --silent --disable-interactivity","fixed user arguments");
+            Expect(states.IndexOf(UpdateState.Inspecting)>0 && states.Contains(UpdateState.SafetyCheck) &&
+                states.IndexOf(UpdateState.AwaitingConsent)>states.IndexOf(UpdateState.Verifying) &&
+                states.IndexOf(UpdateState.Rechecking)>states.IndexOf(UpdateState.AwaitingConsent) &&
+                states.IndexOf(UpdateState.Installing)>states.IndexOf(UpdateState.Rechecking),"progress follows approval");
             int install=states.IndexOf(UpdateState.Installing);
             Expect(states.Contains(UpdateState.Downloading) && states.Contains(UpdateState.Verifying) &&
                 install>states.IndexOf(UpdateState.Checking) && states.IndexOf(UpdateState.VerifyingInstallation)>install,"real queue phases");
@@ -198,7 +202,7 @@ namespace Pilot
             Expect(advisory.HasUpdate && desktop.SelectedUpdates()==null,"vendor advisory entered the WinGet queue");
             var root=(DockPanel)desktop.Content;
             var grid=root.Children.OfType<DataGrid>().Single();
-            var footer=(DockPanel)root.Children.OfType<Border>().Single().Child;
+            var footer=(DockPanel)root.Children.OfType<Border>().Single(b=>System.Windows.Automation.AutomationProperties.GetAutomationId(b)=="SelectionDetails").Child;
             var actions=footer.Children.OfType<StackPanel>().Single().Children.OfType<Button>().ToArray();
             Expect(!actions[0].IsEnabled && actions[1].Visibility==Visibility.Visible,"vendor advisory guide is not available");
             desktop.Display(new List<Item>{trayApp});
@@ -216,6 +220,7 @@ namespace Pilot
             var queue=desktop.SelectedUpdates();
             Expect(queue!=null && queue.RunItem(0,_=>true,_=>{},default).Decision==Decision.DeferRunning &&
                 fake.Calls==0,"GUI route bypassed safety");
+            TimedQueue(desktop);
             desktop.Close();
             int scheduled=0;
             int Schedule()=>MonitorJob.Run(()=>false,_=>new List<Item>{item},
@@ -224,6 +229,45 @@ namespace Pilot
                 "CLI unexpectedly accepted installer arguments");
             Expect(Program.Dispatch(new[]{"--scheduled"},()=>9,Schedule)==0 && scheduled==1 && fake.Calls==0,
                 "scheduled action must remain a scan");
+        }
+
+        static void TimedQueue(Window owner)
+        {
+            var app=Candidate();
+            var fake=new FakeWinGet(app){Artifact=false};
+            var engine=new ManualUpdates(fake,new[]{Profile()});
+            var frame=new System.Windows.Threading.DispatcherFrame();
+            var watch=System.Diagnostics.Stopwatch.StartNew();
+            var release=new System.Threading.ManualResetEventSlim();
+            fake.BeforeVerify=()=>release.Wait(TimeSpan.FromSeconds(8));
+            ManualResult recorded=null;
+            var queue=new ManualQueue(owner,new[]{app},engine,r=>recorded=r){
+                WindowStartupLocation=WindowStartupLocation.Manual,Left=-20000,ShowActivated=false,ShowInTaskbar=false};
+            var panel=(DockPanel)queue.Content;
+            var activity=panel.Children.OfType<ActivityPanel>().Single();
+            var progress=panel.Children.OfType<ProgressBar>().Single();
+            var log=(ListBox)panel.Children.OfType<Expander>().Single().Content;
+            bool advanced=false;
+            var timer=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromMilliseconds(100)};
+            timer.Tick+=(_,e)=>{
+                if(!advanced && log.Items.Count>0 && activity.Elapsed.TotalSeconds>=1 &&
+                    !activity.Detail.Text.Contains("00:00:00"))
+                {
+                    advanced=true;
+                    Tests.Snapshot(panel,"active");
+                    release.Set();
+                }
+                if(progress.Value==1 && activity.Heading.Text.Contains(Desktop.German?"beendet":"finished") ||
+                    watch.Elapsed.TotalSeconds>12)frame.Continue=false;
+            };
+            queue.Show();timer.Start();
+            System.Windows.Threading.Dispatcher.PushFrame(frame);
+            timer.Stop();release.Set();
+            Expect(advanced && recorded!=null && recorded.State==UpdateState.Failed && fake.Calls==0 &&
+                progress.Value==1 && log.Items.Count>=5,"live queue clock and failure log");
+            Expect(UpdateText.Result(recorded,false).Contains("Duration ") && UpdateText.Result(recorded,true).Contains("Dauer "),"duration language");
+            Tests.Snapshot(panel,"queue");
+            queue.Close();release.Dispose();
         }
 
         static void MachineLocalSend()

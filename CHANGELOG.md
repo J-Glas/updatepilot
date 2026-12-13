@@ -1,3 +1,7 @@
+## Activity and settings · #4
+
+Simplified the main toolbar and settings. Added scan and queue timers, step labels, processed item counts and an activity log. App open identifies a process found during the last scan.
+
 ## LocalSend machine scope · #6
 
 Added confirmed LocalSend machine updates. Check the installer hash for the selected scope. Show tray instructions when LocalSend is running. OpenCode CLI remains user only.

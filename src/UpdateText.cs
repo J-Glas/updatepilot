@@ -13,11 +13,15 @@ namespace Pilot
         {
             switch(state)
             {
-                case UpdateState.Checking:return T(de,"◇ Checking","◇ Prüfung läuft");
+                case UpdateState.Checking:return T(de,"◇ Matching installer profile","◇ Installationsprofil prüfen");
+                case UpdateState.Inspecting:return T(de,"◇ Reading inventory and WinGet source","◇ Bestand und WinGet-Quelle lesen");
+                case UpdateState.SafetyCheck:return T(de,"◇ Checking processes, power and network","◇ Prozesse, Strom und Netzwerk prüfen");
+                case UpdateState.AwaitingConsent:return T(de,"Ⅱ Waiting for your confirmation","Ⅱ Auf Ihre Bestätigung warten");
+                case UpdateState.Rechecking:return T(de,"◇ Rechecking installed version and source","◇ Version und Quelle erneut prüfen");
                 case UpdateState.Downloading:return T(de,"↓ Downloading","↓ Download läuft");
-                case UpdateState.Verifying:return T(de,"◇ Verifying installer","◇ Installer wird geprüft");
-                case UpdateState.Installing:return T(de,"▶ Installing (WinGet may download first)","▶ Installation (WinGet lädt ggf. zuerst herunter)");
-                case UpdateState.VerifyingInstallation:return T(de,"◇ Verifying installation","◇ Installation wird geprüft");
+                case UpdateState.Verifying:return T(de,"◇ Checking installer metadata","◇ Installer-Metadaten prüfen");
+                case UpdateState.Installing:return T(de,"▶ Waiting for WinGet to download or install","▶ Auf WinGet-Download oder Installation warten");
+                case UpdateState.VerifyingInstallation:return T(de,"◇ Checking the installed version","◇ Installierte Version prüfen");
                 case UpdateState.Completed:return T(de,"✓ Completed","✓ Abgeschlossen");
                 case UpdateState.AlreadyUpToDate:return T(de,"✓ Already up to date","✓ Bereits aktuell");
                 case UpdateState.Deferred:return T(de,"Ⅱ Deferred","Ⅱ Zurückgestellt");
@@ -83,7 +87,7 @@ namespace Pilot
             return Label(result.State,de)+"  ·  "+reason+"\n"+result.OldVersion+" → "+result.TargetVersion+
                 T(de,"  ·  Observed: ","  ·  Ermittelt: ")+observed+
                 (result.ExitCode.HasValue?T(de,"  ·  Exit code: ","  ·  Rückgabecode: ")+result.ExitCode.Value:"")+
-                "  ·  "+result.Duration.TotalSeconds.ToString("0.0")+" s";
+                "  ·  "+T(de,"Duration ","Dauer ")+ActivityPanel.Clock(result.Duration);
         }
     }
 }

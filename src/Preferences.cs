@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Windows.Media;
 using Microsoft.Win32;
 using System.Windows;
 using System.Windows.Automation;
@@ -36,24 +37,85 @@ namespace Pilot
             using(var key=Registry.CurrentUser.CreateSubKey(Key))key.SetValue("Preferences",Encode(),RegistryValueKind.String);
         }
 
-        internal static void Open(Window owner,Preferences original,Action<Preferences> apply)
+        internal static void Open(Window owner,Preferences original,Action<Preferences> apply)=>
+            Create(owner,original,apply).ShowDialog();
+
+        static readonly ControlTemplate Segment=(ControlTemplate)System.Windows.Markup.XamlReader.Parse(@"
+          <ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='ListBoxItem'>
+            <Border CornerRadius='7' Background='{TemplateBinding Background}' BorderBrush='{TemplateBinding BorderBrush}'
+                BorderThickness='2' Padding='{TemplateBinding Padding}'>
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property='IsSelected' Value='True'>
+                <Setter Property='Background' Value='#1555BA'/><Setter Property='Foreground' Value='White'/>
+              </Trigger>
+              <Trigger Property='IsMouseOver' Value='True'><Setter Property='BorderBrush' Value='#419CF4'/></Trigger>
+              <Trigger Property='IsKeyboardFocused' Value='True'><Setter Property='BorderBrush' Value='#F49432'/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>");
+
+        internal static Window Create(Window owner,Preferences original,Action<Preferences> apply)
         {
             string T(string en,string de)=>Desktop.German?de:en;
-            var panel=new StackPanel{Margin=new Thickness(18)};
-            var window=new Window{Owner=owner,Title=T("Settings","Einstellungen"),Width=480,Height=Math.Min(620,SystemParameters.WorkArea.Height),
-                WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=owner.Background,Foreground=owner.Foreground,
-                Content=new ScrollViewer{Content=panel}};
-            void Note(string text)=>panel.Children.Add(new TextBlock{Text=text,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,8,0,8)});
-            ComboBox Choice(string title,string options)
+            var panel=new StackPanel();
+            var root=new DockPanel{Background=owner.Background,Margin=new Thickness(24,18,24,20)};
+            var window=new Window{Owner=owner,Title=T("Settings","Einstellungen"),Width=Math.Min(570,SystemParameters.WorkArea.Width),
+                Height=Math.Min(606,SystemParameters.WorkArea.Height),MinWidth=380,MinHeight=300,FontFamily=owner.FontFamily,FontSize=14,
+                WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=owner.Background,Foreground=owner.Foreground,Content=root};
+            bool hc=SystemParameters.HighContrast;
+            bool dark=owner.Background is SolidColorBrush brush && brush.Color.R<128;
+            Brush Surface(string hex)=>new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
+            var card=hc?owner.Background:Surface(dark?"#1D2C41":"#FFFFFF");
+            var muted=hc?owner.Foreground:Surface(dark?"#B6C5DC":"#435978");
+            var bottom=new WrapPanel{HorizontalAlignment=HorizontalAlignment.Right,Margin=new Thickness(0,12,0,0)};
+            DockPanel.SetDock(bottom,Dock.Bottom);root.Children.Add(bottom);
+            root.Children.Add(new ScrollViewer{Content=panel,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});
+            void Title(string text)=>panel.Children.Add(new TextBlock{Text=text,FontSize=17,FontWeight=FontWeights.SemiBold,
+                Margin=new Thickness(0,6,0,10)});
+            void Note(string text)=>panel.Children.Add(new TextBlock{Text=text,Foreground=muted,FontSize=13,
+                TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,12)});
+            StackPanel Group()
             {
-                Note(title);
-                var box=new ComboBox{ItemsSource=options.Split('|')};
-                AutomationProperties.SetName(box,title);panel.Children.Add(box);return box;
+                var group=new StackPanel();
+                panel.Children.Add(new Border{Background=card,CornerRadius=new CornerRadius(10),Child=group,
+                    Margin=new Thickness(0,0,0,12),Padding=new Thickness(16,6,16,6)});
+                return group;
+            }
+            Title(T("Appearance","Darstellung"));
+            var current=Group();
+            ListBox Choice(string title,string options)
+            {
+                var row=new DockPanel{Margin=new Thickness(0,7,0,7)};
+                var layout=new FrameworkElementFactory(typeof(StackPanel));
+                layout.SetValue(StackPanel.OrientationProperty,Orientation.Horizontal);
+                var box=new ListBox{ItemsSource=options.Split('|'),ItemsPanel=new ItemsPanelTemplate(layout),
+                    BorderThickness=new Thickness(0),Background=card,Foreground=owner.Foreground};
+                ScrollViewer.SetHorizontalScrollBarVisibility(box,ScrollBarVisibility.Disabled);
+                if(!hc)
+                {
+                    var item=new Style(typeof(ListBoxItem));
+                    item.Setters.Add(new Setter(Control.PaddingProperty,new Thickness(11,7,11,7)));
+                    item.Setters.Add(new Setter(Control.ForegroundProperty,muted));
+                    item.Setters.Add(new Setter(Control.FontWeightProperty,FontWeights.SemiBold));
+                    item.Setters.Add(new Setter(Control.TemplateProperty,Segment));
+                    box.ItemContainerStyle=item;
+                }
+                box.SelectionChanged+=(_,e)=>{
+                    if(box.SelectedIndex<0 && e.RemovedItems.Count>0)box.SelectedItem=e.RemovedItems[0];
+                };
+                AutomationProperties.SetName(box,title);DockPanel.SetDock(box,Dock.Right);
+                row.Children.Add(box);
+                row.Children.Add(new TextBlock{Text=title,VerticalAlignment=VerticalAlignment.Center,TextWrapping=TextWrapping.Wrap,
+                    Margin=new Thickness(0,0,10,0)});
+                current.Children.Add(row);return box;
             }
             var language=Choice(T("Language","Sprache"),"English|Deutsch");
-            var theme=Choice(T("Appearance","Darstellung"),T("System|Light|Dark","System|Hell|Dunkel"));
+            var theme=Choice(T("Theme","Design"),T("System|Light|Dark","System|Hell|Dunkel"));
+            Title(T("Notifications and sources","Meldungen und Quellen"));
+            current=Group();
             var warnings=Choice(T("Tray warnings","Warnungen im Infobereich"),T("Off|On","Aus|Ein"));
-            var feeds=Choice(T("Allow optional GitHub and Node.js checks","Optionale GitHub- und Node.js-Prüfungen zulassen"),T("No|Yes","Nein|Ja"));
+            var feeds=Choice(T("Optional GitHub and Node.js checks","Optionale GitHub- und Node.js-Prüfungen"),T("Off|On","Aus|Ein"));
             void Set(Preferences p)
             {
                 language.SelectedIndex=p.German?1:0;theme.SelectedIndex=(int)p.Theme;
@@ -62,13 +124,23 @@ namespace Pilot
             Preferences Get()=>new Preferences{German=language.SelectedIndex==1,Theme=(Theme)theme.SelectedIndex,
                 Warnings=warnings.SelectedIndex==1,Feeds=feeds.SelectedIndex==1};
             Set(original);
-            Note(T("Local history and queue. No telemetry. Use History to delete records. Startup registration is unavailable. Import excludes update permissions.",
-                "Lokaler Verlauf und Warteschlange. Keine Telemetrie. Einträge im Verlauf löschen. Autostart nicht verfügbar. Import ohne Update-Berechtigungen."));
-            void Button(string text,Action action)
+            Title(T("Local data","Lokale Daten"));
+            Note(T("History stays on this device. No telemetry. Imports exclude update permissions.",
+                "Der Verlauf bleibt auf diesem Gerät. Keine Telemetrie. Import ohne Update-Berechtigungen."));
+            WrapPanel actions=new WrapPanel();
+            panel.Children.Add(actions);
+            Button Button(string text,Action action,bool primary=false)
             {
-                var control=new Button{Content=text,Margin=new Thickness(0,4,0,0),Padding=new Thickness(6)};
+                var control=new Button{Content=text,Margin=new Thickness(0,0,6,6),Padding=new Thickness(11,7,11,7)};
+                if(!hc)
+                {
+                    control.Template=Desktop.Rounded;
+                    control.Background=primary?Surface("#1555BA"):card;
+                    control.Foreground=primary?Brushes.White:owner.Foreground;
+                    control.BorderBrush=Brushes.Transparent;
+                }
                 control.Click+=(_,e)=>{try{action();}catch(Exception){MessageBox.Show(window,T("Check file access and settings.","Dateizugriff und Einstellungen prüfen."));}};
-                panel.Children.Add(control);
+                actions.Children.Add(control);return control;
             }
             Button(T("Local diagnostics","Lokale Diagnose"),()=>{
                 using(var process=System.Diagnostics.Process.GetCurrentProcess())
@@ -91,9 +163,13 @@ namespace Pilot
                 var picker=new SaveFileDialog{FileName="UpdatePilot.upsettings",Filter="UpdatePilot|*.upsettings"};
                 if(picker.ShowDialog(window)==true)File.WriteAllText(picker.FileName,Get().Encode());
             });
-            Button(T("Reset preferences","Einstellungen zurücksetzen"),()=>Set(new Preferences{German=System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="de"}));
-            Button(T("Save","Speichern"),()=>{var value=Get();value.Save();Appearance.Save(value.Theme);apply(value);window.Close();});
-            window.ShowDialog();
+            Button(T("Reset","Zurücksetzen"),()=>Set(new Preferences{German=System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="de"}));
+            actions=bottom;
+            Button(T("Cancel","Abbrechen"),window.Close).IsCancel=true;
+            Button(T("Save changes","Änderungen speichern"),()=>{
+                var value=Get();value.Save();Appearance.Save(value.Theme);apply(value);window.Close();
+            },true);
+            return window;
         }
     }
 }

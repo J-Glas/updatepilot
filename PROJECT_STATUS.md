@@ -1,3 +1,7 @@
+## Activity and settings · #4
+
+Windows simulated tests passed for live queue timing, phase order, settings selections, German and English compact layouts, and both themes. A delayed fake WinGet operation exercised the clock without installing anything.
+
 ## LocalSend machine scope · #6
 
 Machine LocalSend 1.19.0 to 1.19.1 passed fake WinGet tests. The public manifest matched simulated show output. An altered machine hash failed the check. Live installation and elevation remain NOT VERIFIED.

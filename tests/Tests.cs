@@ -8,6 +8,27 @@ namespace Pilot
 {
     internal static class Tests
     {
+        internal static void Snapshot(FrameworkElement view,string name)
+        {
+            view.Dispatcher.Invoke(()=>{},System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            view.UpdateLayout();
+            int w=(int)Math.Ceiling(view.ActualWidth+view.Margin.Left+view.Margin.Right);
+            int h=(int)Math.Ceiling(view.ActualHeight+view.Margin.Top+view.Margin.Bottom);
+            var visual=new DrawingVisual();
+            using(var drawing=visual.RenderOpen())
+            {
+                var bounds=new Rect(0,0,w,h);
+                drawing.DrawRectangle(Window.GetWindow(view).Background,null,bounds);
+                var brush=new VisualBrush(view){ViewboxUnits=BrushMappingMode.Absolute,Viewbox=bounds,Stretch=Stretch.Fill};
+                drawing.DrawRectangle(brush,null,bounds);
+            }
+            var bitmap=new RenderTargetBitmap(w,h,96,96,PixelFormats.Pbgra32);
+            bitmap.Render(visual);
+            var encoder=new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(bitmap));
+            using(var file=File.Create("out/"+name+".png"))encoder.Save(file);
+        }
+
         [STAThread]
         static int Main(string[] args)
         {
@@ -53,18 +74,15 @@ namespace Pilot
                     Console.WriteLine($"Synthetic WPF window {windowMs} ms, 500 cached rows {timing.ElapsedMilliseconds} ms, test process {current.WorkingSet64/1048576} MiB");
                 if(win.ActualWidth<660)throw new Exception("Layout");
                 var panel=(System.Windows.Controls.DockPanel)win.Content;
-                var commands=(System.Windows.Controls.StackPanel)((System.Windows.Controls.ScrollViewer)panel.Children[1]).Content;
-                var buttons=(System.Windows.Controls.WrapPanel)commands.Children[0];
-                void Click(int index) => ((System.Windows.Controls.Button)buttons.Children[index]).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                if(ActivityPanel.Clock(TimeSpan.FromHours(25)+TimeSpan.FromSeconds(7))!="25:00:07")
+                    throw new Exception("Elapsed clock");
+                foreach(ScanStep step in Enum.GetValues(typeof(ScanStep)))
+                    if(ActivityPanel.ScanLabel(step,true)==ActivityPanel.ScanLabel(step,false))throw new Exception("Scan language");
                 bool language=Desktop.German;
-                Click(6);
+                void Choose(Theme theme)=>win.ApplyPreferences(new Preferences{German=Desktop.German,Theme=theme});
+                void Toggle()=>win.ApplyPreferences(new Preferences{German=!Desktop.German,Theme=Theme.Dark});
+                Toggle();
                 if(Desktop.German==language)throw new Exception("Language");
-                void Choose(Theme theme)
-                {
-                    var menu=((System.Windows.Controls.Button)buttons.Children[5]).ContextMenu;
-                    var entry=(System.Windows.Controls.MenuItem)menu.Items[(int)theme];
-                    entry.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.MenuItem.ClickEvent));
-                }
                 if(Appearance.Parse("invalid")!=Theme.System || Appearance.Parse("Dark")!=Theme.Dark)
                     throw new Exception("Theme settings");
                 Choose(Theme.System);
@@ -82,7 +100,7 @@ namespace Pilot
                 if(!UpdateGuide.Steps(package,true).Contains("gesperrt") || UpdateGuide.Steps(package,false).Contains("winget upgrade"))throw new Exception("Desktop guide");
                 package.PackageId="Other";
                 if(UpdateGuide.Steps(package,false).Contains("winget upgrade"))throw new Exception("Unexpected command");
-                Click(6);
+                Toggle();
                 if(Desktop.German!=language)throw new Exception("Language restore");
                 win.UpdateLayout();
                 var fixture=new System.Collections.Generic.List<Item>{
@@ -94,26 +112,50 @@ namespace Pilot
                 if(fixture.Count(i=>Desktop.Matches(i,4))!=1 || !fixture[0].Label.Contains(language?"Neustart":"Restart")
                    || fixture[1].OnHold)throw new Exception("Only real candidates can be deferred");
                 win.Display(fixture);
-                if(!commands.Children.OfType<System.Windows.Controls.TextBlock>().Any(text=>
+                if(!panel.Children.OfType<System.Windows.Controls.TextBlock>().Any(text=>
                     text.Text.Contains("CBS: RebootPending") && text.Text.Contains("Windows Update (RebootRequired)")))
                     throw new Exception("Restart banner does not show both signals");
                 win.UpdateLayout();
                 win.Dispatcher.Invoke(()=>{},System.Windows.Threading.DispatcherPriority.ApplicationIdle);
-                var bitmap=new RenderTargetBitmap(1080,690,96,96,PixelFormats.Pbgra32);
-                bitmap.Render(panel);
-                var encoder=new PngBitmapEncoder();
-                encoder.Frames.Add(BitmapFrame.Create(bitmap));
-                using(var file=File.Create("out/layout.png"))encoder.Save(file);
+                Snapshot(panel,"layout");
+                var options=Preferences.Create(win,new Preferences{Theme=Theme.Dark},_=>throw new Exception("Unexpected save"));
+                options.WindowStartupLocation=WindowStartupLocation.Manual;options.Left=-20000;
+                options.ShowInTaskbar=false;options.ShowActivated=false;
+                options.Show();options.UpdateLayout();
+                var settingsRoot=(System.Windows.Controls.DockPanel)options.Content;
+                var settingsPanel=(System.Windows.Controls.StackPanel)((System.Windows.Controls.ScrollViewer)settingsRoot.Children[1]).Content;
+                var choices=settingsPanel.Children.OfType<System.Windows.Controls.Border>()
+                    .SelectMany(c=>((System.Windows.Controls.StackPanel)c.Child).Children.OfType<System.Windows.Controls.DockPanel>())
+                    .SelectMany(r=>r.Children.OfType<System.Windows.Controls.ListBox>()).ToArray();
+                if(choices.Length!=4 || choices[1].SelectedIndex!=2 || choices.Any(c=>c.SelectedIndex<0))
+                    throw new Exception("Settings selections");
+                Snapshot(settingsRoot,"settings");
+                options.Close();
+                var sample=new System.Collections.Generic.List<Item>{
+                    new Item{Name="Example Studio",Version="1.8.0",Available="1.9.0",Source="Registry",Status="Running",
+                        Reason="Finish your work and exit the app before updating.",ReasonDe="Arbeit abschließen und die App vor dem Update beenden."},
+                    new Item{Name="Photo Library",Version="4.3",Available="4.5",Source="Store",Status="Review"},
+                    new Item{Name="Calendar",Version="2.1.0",Source="MSIX"},
+                    new Item{Name="Document Viewer",Version="10.0",Source="Registry"},
+                    new Item{Name="Notes",Version="3.15",Source="Store"},
+                    new Item{Name="Project Tools",Version="7.0",Source="Registry"},
+                    new Item{Name="Sound Recorder",Version="5.6",Source="Store"}
+                };
+                win.Display(sample);
+                Snapshot(panel,"inventory");
+                Choose(Theme.Light);win.Display(sample);Snapshot(panel,"light");
+                win.Display(fixture);
                 foreach(bool de in new[]{true,false})
                 {
-                    if(Desktop.German!=de)Click(6);
+                    if(Desktop.German!=de)Toggle();
                     win.Width=660;win.Height=520;
                     win.UpdateLayout();
                     var grid=panel.Children.OfType<System.Windows.Controls.DataGrid>().Single();
+                    Snapshot(panel,de?"compact-de":"compact-en");
                     if(grid.ActualHeight<65 || string.IsNullOrEmpty(System.Windows.Automation.AutomationProperties.GetName(grid)))
                         throw new Exception("Compact inventory accessibility "+grid.ActualHeight);
                 }
-                if(Desktop.German!=language)Click(6);
+                if(Desktop.German!=language)Toggle();
                 snapshot.RebootSignals=RebootSignal.None;
                 Safety.Evaluate(fixture,snapshot);
                 if(fixture.Any(i=>i.OnHold || i.RestartPending))throw new Exception("Stale restart warning");

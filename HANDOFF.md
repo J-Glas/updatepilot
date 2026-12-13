@@ -1,3 +1,7 @@
+## Activity and settings · #4
+
+Use Settings for language and theme. Find scans, schedules and migration preview under More. Check the activity log during a manual update. Keep live verification separate.
+
 ## LocalSend machine scope · #6
 
 LocalSend supports x64 user and machine registrations. Finish transfers and exit LocalSend from the tray before a fresh scan. Use a standard user session. Verify elevation and the final registration in a disposable VM before release.

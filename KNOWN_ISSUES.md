@@ -1,3 +1,7 @@
+## Activity and settings · #4
+
+The app reports the last observed stage and actual elapsed time. WinGet does not expose a reliable remaining time or separate download progress through this integration. The queue activity log lasts until the window closes.
+
 ## LocalSend machine scope · #6
 
 Machine LocalSend can request administrator approval through the installer. A running process or conflicting user registration blocks the update. Live installer behavior remains NOT VERIFIED.

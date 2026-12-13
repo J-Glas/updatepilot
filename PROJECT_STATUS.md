@@ -1,3 +1,9 @@
+## #4 · Validate private packaging and improve Windows controls
+
+Issue #4 adds guarded Windows CI, archive checks, a dependency report, settings import and export, tray settings, local diagnostics, outcome export and a separate read-only migration preview.
+
+Windows build and simulated tests PASS with isolated output. Live updates NOT VERIFIED. Private alpha remains BLOCKED. Hosted CI has no zero-cost authorization. Startup registration, task backup and restore, signing, VM installation, screen reader review and full DPI checks remain open.
+
 ## #3 · Reject ambiguous provider results and protect installation scope
 
 Issue #3 validates WinGet detail records before changing inventory. It classifies provider support and detects standard local Chocolatey and Scoop markers. Only machine WordCraft MSI profiles can request ALLUSERS.
@@ -15,6 +21,22 @@ Windows build and simulated tests PASS with isolated output. Live updates NOT VE
 Issue #6 adds user x64 profiles for LocalSend.LocalSend and Anomaly.OpenCode. Each update requires confirmation. WinGet checks the hash. UpdatePilot checks the registration and target version again.
 
 Windows build and simulated tests PASS with isolated output. Live updates NOT VERIFIED. OpenCode Desktop can terminate processes. Teams Store identity and Chrome user versus machine registration need separate reviews. All three remain blocked. Manifest format changes block installation.
+
+### Section 22 evidence by area
+
+The local specification refers to the owner brief. This table covers the available issue criteria. Full acceptance remains open.
+
+| Area | Implementation | Automated test | Live evidence |
+| --- | --- | --- | --- |
+| Local inventory and providers | Registry, MSIX, Store, portable and CLI fallback | PASS synthetic scope and identity tests | NOT VERIFIED for this stack |
+| Manual updates | Two user profiles with confirmation | PASS fake WinGet and target checks | NOT VERIFIED |
+| Automatic modes | Policy decisions and local queue | PASS synthetic dispatch and interruption | BLOCKED pending unattended review |
+| Interface | German and English, filters, history, tray and settings | PASS off-screen layout at 660 × 520 and preference validation | NOT VERIFIED for interactive use |
+| Scheduling and migration | Read-only preview and separate monitor scheduler | PASS preview value filtering and simulated scheduler | BLOCKED for migration |
+| Packaging | Unsigned archive, setup, SBOM, checksums | PASS isolated setup and archive comparisons | NOT VERIFIED in VM |
+| Privacy | Local records, redacted outcome export | PASS redaction tests | NOT VERIFIED for external traffic |
+| Performance | Local diagnostics | One synthetic test measured 69 ms for a warm WPF window and 33 ms to display 500 cached rows. Test process used 93 MiB. | NOT VERIFIED for standalone startup or idle CPU |
+| CI | Private workflow with a cost guard | PASS local equivalent | BLOCKED for hosted execution |
 
 # Monitor preview
 

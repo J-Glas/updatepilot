@@ -1,3 +1,7 @@
+## #4 · Validate private packaging and improve Windows controls
+
+Issue #4 adds guarded Windows CI, archive checks, a dependency report, settings import and export, tray settings, local diagnostics, outcome export and a separate read-only migration preview. Review the four stacked drafts in order. Preserve existing schedules. Do not start migration or enable hosted jobs.
+
 ## #3 · Reject ambiguous provider results and protect installation scope
 
 Issue #3 validates WinGet detail records before changing inventory. It classifies provider support and detects standard local Chocolatey and Scoop markers. Only machine WordCraft MSI profiles can request ALLUSERS. Check structured WinGet bindings and user versus SYSTEM registrations in a disposable Windows VM.

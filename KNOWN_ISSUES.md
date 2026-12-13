@@ -1,3 +1,7 @@
+## #4 · Validate private packaging and improve Windows controls
+
+Private alpha remains BLOCKED. Hosted CI has no zero-cost authorization. Startup registration, task backup and restore, signing, VM installation, screen reader review and full DPI checks remain open.
+
 ## #3 · Reject ambiguous provider results and protect installation scope
 
 WinGet COM and full SYSTEM inventory remain NOT VERIFIED. No WordCraft production profile or verified rollback exists. Manager detection does not prove ownership of other packages.

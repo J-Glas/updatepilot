@@ -1,0 +1,30 @@
+name: Private alpha validation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  windows:
+    if: github.event.repository.private && vars.UPDATEPILOT_NO_COST_CI == 'approved'
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Build and run simulated tests
+        shell: pwsh
+        run: pwsh -NoProfile -File build.ps1 -Test
+      - name: Build and check the private archive
+        shell: pwsh
+        run: pwsh -NoProfile -File package.ps1
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: unsigned-windows-x64
+          retention-days: 1
+          if-no-files-found: error
+          path: |
+            out/preview3/*.zip
+            out/preview3/*.sha256
+            out/preview3/SHA256SUMS.txt
+            out/preview3/sbom.json
+            out/preview3/dependencies.txt

@@ -17,12 +17,14 @@ namespace Pilot
     internal sealed class Desktop : Window
     {
         internal static bool German = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="de";
+        internal static CultureInfo DisplayCulture=>CultureInfo.GetCultureInfo(German?"de-DE":"en-US");
         static string T(string en,string de) => German ? de : en;
         bool dark, busy, online, notified;
         bool updating;
         readonly ManualUpdates manualUpdates;
         Button updateNow, howToUpdate;
         Tray tray;
+        Preferences preferences=Preferences.Load(German);
         Theme choice=Appearance.Load();
         bool contrast;
         readonly StackPanel guidePanel=new StackPanel {VerticalAlignment=VerticalAlignment.Center};
@@ -59,6 +61,7 @@ namespace Pilot
         internal Desktop(ManualUpdates manualUpdates)
         {
             this.manualUpdates=manualUpdates;
+            German=preferences.German;
             Title="UpdatePilot";
             Width=Math.Min(1150,SystemParameters.WorkArea.Width);
             Height=Math.Min(750,SystemParameters.WorkArea.Height);
@@ -68,10 +71,14 @@ namespace Pilot
             Content=root;
             var brand=new TextBlock {Text="◈  UpdatePilot",FontSize=26,FontWeight=FontWeights.SemiBold, Margin=new Thickness(0,0,0,12)};
             Place(brand,Dock.Top);
-            Place(tools,Dock.Top);
-            Place(filters,Dock.Top);
+            var commands=new StackPanel();
+            commands.Children.Add(tools);
+            commands.Children.Add(filters);
             note.Margin=new Thickness(0,4,0,14);
-            Place(note,Dock.Top);
+            commands.Children.Add(note);
+            var scroll=new ScrollViewer{Content=commands,MaxHeight=220,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
+            SizeChanged+=(_,e)=>scroll.MaxHeight=Math.Max(98,Math.Min(310,e.NewSize.Height-380));
+            Place(scroll,Dock.Top);
             DockPanel.SetDock(guidePanel,Dock.Right);
             bottom.Children.Add(guidePanel);
             bottom.Children.Add(new ScrollViewer {Content=details,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,MaxHeight=108});
@@ -121,9 +128,27 @@ namespace Pilot
                 b.FontWeight=FontWeights.SemiBold;
             }
             if(primary) {b.Background=Accent; b.Foreground=SystemParameters.HighContrast ? SystemColors.HighlightTextBrush : Brushes.White;}
+            AutomationProperties.SetName(b,title);
             b.Click+=(_,e)=>click();
             panel.Children.Add(b);
             return b;
+        }
+
+        void Settings()
+        {
+            preferences.German=German;preferences.Theme=choice;
+            Preferences.Open(this,preferences,value=>{
+                preferences=value;German=value.German;choice=value.Theme;Render();
+            });
+        }
+        async void Preview()
+        {
+            try
+            {
+                string report=await Task.Run(()=>Automation.Preview(German));
+                MessageBox.Show(this,report,T("Read-only migration preview","Schreibgeschützte Migrationsvorschau"));
+            }
+            catch(Exception){MessageBox.Show(this,T("Cannot verify task states.","Aufgabenstatus nicht prüfbar."));}
         }
 
         void ToTray()
@@ -131,7 +156,7 @@ namespace Pilot
             void Open(){Show();WindowState=WindowState.Normal;Activate();Summary();}
             if(tray==null)tray=new Tray(Open,async ()=>await Scan(true),()=>{
                 mode=4;search.Clear();Filters();Filter();Open();
-            },Close,Summary);
+            },Close,Summary,()=>{Open();Settings();});
             Hide();
         }
         async void Schedules()
@@ -266,15 +291,21 @@ namespace Pilot
             guidePanel.Children.Clear();
             updateNow=ActionButton(guidePanel,T("Update now","Jetzt aktualisieren"),UpdateSelected,true);
             howToUpdate=ActionButton(guidePanel,T("How to update","Update-Anleitung"),Guide);
-            ActionButton(guidePanel,T("Queue and policy","Warteschlange und Regeln"),()=>PolicyWindow.Open(this,grid.SelectedItem as Item));
             ActionButton(tools,German?"English":"Deutsch",()=>{German=!German;Render();});
             ActionButton(tools,T("History","Verlauf"),()=>History.Open(this));
-            ActionButton(tools,T("More sources","Weitere Quellen"),async ()=>{
+            var sources=ActionButton(tools,T("More sources","Weitere Quellen"),async ()=>{
                 if(MessageBox.Show(this,T("Check WinGet, GitHub CLI, PowerShell and Node.js online? No local inventory is sent to GitHub or Node.js.",
                     "WinGet, GitHub CLI, PowerShell und Node.js online prüfen? GitHub und Node.js erhalten keine lokale Softwareliste."),
                     "UpdatePilot",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes)
                     await Scan(true,true);
             });
+            sources.IsEnabled=preferences.Feeds;
+            ActionButton(tools,T("Settings","Einstellungen"),Settings);
+            ActionButton(tools,T("Migration preview","Migrationsvorschau"),Preview);
+            ActionButton(tools,T("Protection and queue","Schutz und Warteschlange"),()=>PolicyWindow.Open(this,grid.SelectedItem as Item));
+            note.Foreground=hc?Foreground:ColorOf(dark?"#FFB56B":"#934600");
+            AutomationProperties.SetLiveSetting(note,AutomationLiveSetting.Polite);
+            AutomationProperties.SetName(details,T("Application details","Anwendungsdetails"));
             ActionButton(tools,T("Hide to tray","Im Infobereich ausblenden"),ToTray);
             AutomationProperties.SetName(search,T("Search registrations","Einträge suchen"));
             AutomationProperties.SetName(grid,T("Software inventory","Softwarebestand"));
@@ -334,7 +365,7 @@ namespace Pilot
                 reason=online?T("No update reported in this scan.","Bei dieser Prüfung wurde kein Update gemeldet."):
                     T("Select Check updates to look for new versions.","Mit Updates suchen nach neuen Versionen suchen.");
             details.Text=x==null?T("No matching entries.","Keine passenden Einträge."):
-              Providers.Label(x,German)+"   ·   "+x.Name+"   ·   "+x.Kind+"   ·   "+x.Scope+"   ·   "+x.Publisher+"\n"+
+              Providers.Label(x,German)+"   ·   "+x.Name+string.Concat(new[]{x.Kind,x.Scope,x.Publisher}.Where(s=>!string.IsNullOrWhiteSpace(s)).Select(s=>"   ·   "+s))+"\n"+
               (Matches(x,1)?"↑  "+(x.Feed==""?"WinGet":x.Feed)+"   ·   ":"")+x.Label+"   "+reason+"\n"+x.Id+"   "+x.Path;
         }
         void Summary()
@@ -345,7 +376,7 @@ namespace Pilot
                 " "+UpdateText.RebootSource(restart,German)+"\n":"")+
                 T("◈  Manual updates require a reviewed installer profile. Checks never install.",
                   "◈  Manuelle Updates erfordern ein geprüftes Installerprofil. Prüfungen installieren nichts.")+"   ·   "+
-                (busy?T("Scanning…","Prüfung läuft…"):(online?"WinGet":T("Local inventory","Lokaler Bestand"))+"   "+(scanned==default?"":scanned.ToString("t")))+
+                (busy?T("Scanning…","Prüfung läuft…"):(online?"WinGet":T("Local inventory","Lokaler Bestand"))+"   "+(scanned==default?"":scanned.ToString("t",DisplayCulture)))+
                 (Pause.Current()?T("   Ⅱ  Automation paused","   Ⅱ  Automatik pausiert"):timer.IsEnabled?T("   ·   Every 6 h while open","   ·   Alle 6 Std. bei geöffnetem Fenster"):"")+
                 (warnings.Length==0?"":T("   ⚠  Incomplete scan — ","   ⚠  Unvollständig — ")+string.Join(", ",warnings));
         }
@@ -380,7 +411,7 @@ namespace Pilot
                 tools.IsEnabled=true;
                 Display(rows);
                 if(warnings.Length==0)notified=false;
-                else if(!IsVisible && !notified && tray!=null)
+                else if(preferences.Warnings && !IsVisible && !notified && tray!=null)
                 {
                     tray.Notice(T("Incomplete scan. Open UpdatePilot for details.","Prüfung unvollständig. Details in UpdatePilot."));
                     notified=true;

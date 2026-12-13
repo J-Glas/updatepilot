@@ -18,6 +18,14 @@ namespace Pilot
                 var now=DateTime.UtcNow;
                 if(!Pause.Active("damaged",now) || !Pause.Active(now.AddHours(1).ToString("O"),now)
                     || Pause.Active(now.AddSeconds(-1).ToString("O"),now))throw new Exception("Pause");
+                var preferences=new Preferences{German=true,Theme=Theme.Dark,Feeds=false};
+                if(Preferences.Parse(preferences.Encode()).Encode()!=preferences.Encode())throw new Exception("Options");
+                try{Preferences.Parse(preferences.Encode()+"|approve");throw new Exception("Unexpected preference");}
+                catch(InvalidDataException){}
+                var record=History.UpdateLine(new ManualResult{Package="Private.Test",TargetVersion="23.4",State=UpdateState.Failed});
+                if(History.Redact(record)!="Failed None  unverified" || History.Redact("broken")!=null)throw new Exception("Redaction");
+                if(Automation.PreviewValue("1\\nOther")!="—" || Automation.PreviewValue(1)!="1" ||
+                    Automation.PreviewValue(null)!="—")throw new Exception("Unsafe preview");
                 SafetyTests.Run();
                 ReviewTests.Run();
                 QueueTests.Run();
@@ -28,6 +36,7 @@ namespace Pilot
                 var x=new Item{Name="Äpfel",Available="2"};
                 if(!Desktop.Matches(x,1)||Desktop.Matches(x,2)||!Desktop.Contains(x,"äpf"))throw new Exception("Filter");
                 if(Automation.OwnAction("other","--scheduled","pilot") || Automation.OwnAction("pilot","--install","pilot"))throw new Exception("Task identity");
+                var timing=System.Diagnostics.Stopwatch.StartNew();
                 var win=new Desktop { TestMode=true };
                 win.WindowStartupLocation=WindowStartupLocation.Manual;
                 win.Left=-20000;
@@ -36,9 +45,16 @@ namespace Pilot
                 win.Show();
                 win.Arrange(new Rect(0,0,1080,690));
                 win.UpdateLayout();
+                var windowMs=timing.ElapsedMilliseconds;
+                var cached=Enumerable.Range(0,500).Select(i=>new Item{Name="Example "+i,Version="1.0",Source="Registry"}).ToList();
+                timing.Restart();
+                win.Display(cached);win.UpdateLayout();
+                using(var current=System.Diagnostics.Process.GetCurrentProcess())
+                    Console.WriteLine($"Synthetic WPF window {windowMs} ms, 500 cached rows {timing.ElapsedMilliseconds} ms, test process {current.WorkingSet64/1048576} MiB");
                 if(win.ActualWidth<660)throw new Exception("Layout");
                 var panel=(System.Windows.Controls.DockPanel)win.Content;
-                var buttons=(System.Windows.Controls.WrapPanel)panel.Children[1];
+                var commands=(System.Windows.Controls.StackPanel)((System.Windows.Controls.ScrollViewer)panel.Children[1]).Content;
+                var buttons=(System.Windows.Controls.WrapPanel)commands.Children[0];
                 void Click(int index) => ((System.Windows.Controls.Button)buttons.Children[index]).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
                 bool language=Desktop.German;
                 Click(6);
@@ -78,7 +94,7 @@ namespace Pilot
                 if(fixture.Count(i=>Desktop.Matches(i,4))!=1 || !fixture[0].Label.Contains(language?"Neustart":"Restart")
                    || fixture[1].OnHold)throw new Exception("Only real candidates can be deferred");
                 win.Display(fixture);
-                if(!panel.Children.OfType<System.Windows.Controls.TextBlock>().Any(text=>
+                if(!commands.Children.OfType<System.Windows.Controls.TextBlock>().Any(text=>
                     text.Text.Contains("CBS: RebootPending") && text.Text.Contains("Windows Update (RebootRequired)")))
                     throw new Exception("Restart banner does not show both signals");
                 win.UpdateLayout();
@@ -88,6 +104,16 @@ namespace Pilot
                 var encoder=new PngBitmapEncoder();
                 encoder.Frames.Add(BitmapFrame.Create(bitmap));
                 using(var file=File.Create("out/layout.png"))encoder.Save(file);
+                foreach(bool de in new[]{true,false})
+                {
+                    if(Desktop.German!=de)Click(6);
+                    win.Width=660;win.Height=520;
+                    win.UpdateLayout();
+                    var grid=panel.Children.OfType<System.Windows.Controls.DataGrid>().Single();
+                    if(grid.ActualHeight<65 || string.IsNullOrEmpty(System.Windows.Automation.AutomationProperties.GetName(grid)))
+                        throw new Exception("Compact inventory accessibility "+grid.ActualHeight);
+                }
+                if(Desktop.German!=language)Click(6);
                 snapshot.RebootSignals=RebootSignal.None;
                 Safety.Evaluate(fixture,snapshot);
                 if(fixture.Any(i=>i.OnHold || i.RestartPending))throw new Exception("Stale restart warning");

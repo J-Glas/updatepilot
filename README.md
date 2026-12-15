@@ -1,6 +1,6 @@
 # UpdatePilot
 
-Private Windows 11 x64 monitor preview 0.1.0-preview.3. All rights reserved.
+Windows 11 x64 update monitor, preview 0.1.0-preview.3. Licensed under the MIT License (see `LICENSE`).
 
 Run `pwsh -NoProfile -File build.ps1 -Test` from the repository root. Use Visual Studio Build Tools with Roslyn, .NET Framework 4.8 and PowerShell 7. Start `out/preview3/UpdatePilot.exe` as a standard user. The portable copy needs no setup.
 

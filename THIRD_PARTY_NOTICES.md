@@ -1,6 +1,6 @@
 # Dependency inventory
 
-UpdatePilot code remains proprietary. No NuGet package or third-party binary ships in the preview.
+UpdatePilot's own code is licensed under the MIT License (see `LICENSE`). No NuGet package or third-party binary ships in the preview.
 
 | Component | Use | Terms to check |
 | --- | --- | --- |

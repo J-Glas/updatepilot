@@ -5,3 +5,14 @@ obj/
 *.log
 .vs/
 *.pdb
+
+# Secrets and signing material: never commit
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.p12
+*.snk
+credentials*.json

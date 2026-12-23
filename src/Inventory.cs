@@ -21,7 +21,7 @@ namespace Pilot
             return Scan(online,warning,out _);
         }
 
-        internal static List<Item> Scan(bool online, Action<string> warning, out string cli)
+        internal static List<Item> Scan(bool online, Action<string> warning, out string cli, Action<ScanStep> report=null)
         {
             var items = new List<Item>();
             var failures = new HashSet<string>();
@@ -31,6 +31,7 @@ namespace Pilot
                 try { ReadRegistry(items, hive, view, failures); }
                 catch (Exception) { failures.Add("Registry"); }
             }
+            report?.Invoke(ScanStep.Packages);
             try { Providers.DiscoverManagers(items); }
             catch(Exception){failures.Add("Managers");}
             cli = null;
@@ -38,6 +39,7 @@ namespace Pilot
             catch (Exception) { failures.Add("MSIX"); }
             if (online)
             {
+                report?.Invoke(ScanStep.WinGet);
                 try { ParseDetails(QueryUpdates(cli), items); }
                 catch (Exception) { failures.Add("WinGet"); }
             }

@@ -1,3 +1,15 @@
+## Activity and settings · #4
+
+The app reports the last observed stage and actual elapsed time. WinGet does not expose a reliable remaining time or separate download progress through this integration. The queue activity log lasts until the window closes.
+
+## LocalSend machine scope · #6
+
+Machine LocalSend can request administrator approval through the installer. A running process or conflicting user registration blocks the update. Live installer behavior remains NOT VERIFIED.
+
+## #4 · Validate private packaging and improve Windows controls
+
+Private alpha remains BLOCKED. Hosted CI has no zero-cost authorization. Startup registration, task backup and restore, signing, VM installation, screen reader review and full DPI checks remain open.
+
 ## #3 · Reject ambiguous provider results and protect installation scope
 
 WinGet COM and full SYSTEM inventory remain NOT VERIFIED. No WordCraft production profile or verified rollback exists. Manager detection does not prove ownership of other packages.

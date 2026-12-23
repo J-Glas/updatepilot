@@ -10,7 +10,8 @@ namespace Pilot
     internal enum UpdateState
     {
         Checking, Downloading, Verifying, Installing, VerifyingInstallation,
-        Completed, AlreadyUpToDate, Deferred, Failed, RestartRequired, Cancelled
+        Completed, AlreadyUpToDate, Deferred, Failed, RestartRequired, Cancelled,
+        Inspecting, SafetyCheck, AwaitingConsent, Rechecking
     }
 
     internal enum UpdateDetail
@@ -44,7 +45,7 @@ namespace Pilot
             bool allUsers,bool mayNeedRestart,Func<string,Action<UpdateState>,CancellationToken,bool> verifyArtifact)
         {
             bool delegated=(technology=="inno" && package==ReviewedPackages.Local ||
-                technology=="portable" && package==ReviewedPackages.Code) && scope=="User" && architecture=="x64" &&
+                technology=="portable" && package==ReviewedPackages.Code && scope=="User") && architecture=="x64" &&
                 silent && digest==null && verifyArtifact==null;
             if(!SafeToken(package) || !SafeToken(target) || (scope!="User" && scope!="Machine") ||
                 (!delegated && ((technology!="MSI" && technology!="MSIX") || digest==null ||
@@ -67,7 +68,7 @@ namespace Pilot
             " --installer-type "+Technology.ToLowerInvariant();
         internal string Arguments => "upgrade "+Selection+" --skip-dependencies"+
             (Silent?" --silent --disable-interactivity":" --interactive")+
-            (Technology=="inno"?ReviewedPackages.Override:"")+
+            (Technology=="inno"?ReviewedPackages.LocalOverride(Scope):"")+
             (AllUsers?" --custom ALLUSERS=1":"");
     }
 
@@ -223,7 +224,7 @@ namespace Pilot
                 Evidence Check(bool confirmed,out ManualInspection inspection,out Decision reason)
                 {
                     cancel.ThrowIfCancellationRequested();
-                    progress(UpdateState.Checking);
+                    progress(confirmed?UpdateState.Rechecking:UpdateState.Inspecting);
                     inspection=winget.Inspect();
                     if(inspection.SourceUnavailable){reason=Decision.BlockUntrustedSource;result.Detail=UpdateDetail.SourceUnavailable;return null;}
                     if(!inspection.SourceTrusted){reason=Decision.BlockUntrustedSource;return null;}
@@ -250,6 +251,7 @@ namespace Pilot
                     {reason=Decision.BlockVersionConflict;result.Detail=UpdateDetail.UnknownVersion;return null;}
                     if(item.Version!=result.OldVersion || !Same(item.Id,profile.InstalledId) || !Same(item.PackageId,profile.Package))
                     {reason=Decision.BlockVersionConflict;return null;}
+                    progress(UpdateState.SafetyCheck);
                     var conditions=winget.Conditions(item,profile);
                     var evidence=Assess(item,profile,inspection,conditions,false,confirmed);
                     var restriction=Review.CheckRestrictions(evidence);
@@ -266,6 +268,7 @@ namespace Pilot
                     progress(UpdateState.Verifying);
                     bool artifact=winget.Verify(inspection,profile,progress,cancel);
                     cancel.ThrowIfCancellationRequested();
+                    progress(UpdateState.SafetyCheck);
                     conditions=winget.Conditions(item,profile);
                     evidence=Assess(item,profile,inspection,conditions,artifact,confirmed);
                     reason=Review.Assess(evidence);
@@ -276,6 +279,8 @@ namespace Pilot
                 var original=Check(false,out _,out var decision);
                 if(result.Verified)return End(UpdateState.AlreadyUpToDate);
                 if(decision!=Decision.RequireConfirmation)return Stop(decision);
+                progress(UpdateState.AwaitingConsent);
+                cancel.ThrowIfCancellationRequested();
                 if(!confirm(profile))return End(UpdateState.Cancelled);
                 original.Confirmed=true;
                 var current=Check(true,out var approvedInspection,out decision);

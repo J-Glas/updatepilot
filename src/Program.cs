@@ -34,7 +34,7 @@ namespace Pilot
             get
             {
                 bool de=Desktop.German;
-                if(Status=="Running")return de?"▶  Aktiv":"▶  Running";
+                if(Status=="Running")return de?"▶  App aktiv":"▶  App open";
                 if(Status=="Conflict")return de?"⚠  Konflikt":"⚠  Conflict";
                 if(!HasUpdate)return de?"◇  Erfasst":"◇  Listed";
                 if(OnHold && RestartPending)return de?"↻  Neustart ausstehend":"↻  Restart pending";

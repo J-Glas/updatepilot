@@ -69,10 +69,18 @@ namespace Pilot
             root.RegisterTaskDefinition(TaskName,def,2,user,null,3);
         }
 
+        internal static string PreviewValue(object value)
+        {
+            if(value is int number && number>=0)return number.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if(value is string text && System.Text.RegularExpressions.Regex.IsMatch(text,@"\A[0-9]{1,9}\z"))return text;
+            return "—";
+        }
+
         internal static string Preview(bool de)
         {
             var report=new StringBuilder();
             dynamic service=Scheduler();
+            bool risk=false;
             foreach(string path in new[]{@"\WAU\Winget-AutoUpdate",@"\WAU\Winget-AutoUpdate-UserContext",
                 @"\WAU\Winget-AutoUpdate-Notify",@"\WAU\Winget-AutoUpdate-Policies",@"\SafeUpdates-Check"})
             {
@@ -82,14 +90,17 @@ namespace Pilot
                     var i=path.LastIndexOf('\\');
                     dynamic task=service.GetFolder(i==0?"\\":path.Substring(0,i)).GetTask(path.Substring(i+1));
                     state=task.Enabled ? (de?"aktiv":"enabled") : (de?"deaktiviert":"disabled");
-                    if(task.State==4)state+=" ▶";
+                    if(task.Enabled || task.State==4)risk=true;
+                    if(task.State==4)state+=de?" ▶ läuft":" ▶ running";
                 }
-                catch(Exception){state=de?"fehlt oder unbekannt":"missing or unknown";}
+                catch(Exception){risk=true;state=de?"fehlt oder unbekannt":"missing or unknown";}
                 report.AppendLine(path+"   "+state);
             }
             using(var key=Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Romanitho\Winget-AutoUpdate"))
                 foreach(string field in new[]{"UserContext","NotificationLevel","UpdatesInterval","UpdatesAtLogon","MaxLogFiles","MaxLogSize"})
-                    report.AppendLine(field+"   "+(key?.GetValue("WAU_"+field,null,RegistryValueOptions.DoNotExpandEnvironmentNames)??"—"));
+                    report.AppendLine(field+"   "+PreviewValue(key?.GetValue("WAU_"+field,null,RegistryValueOptions.DoNotExpandEnvironmentNames)));
+            if(risk)report.AppendLine(de?"⚠ Aktiver oder unbekannter Zeitplan. Migration gesperrt.":
+                "⚠ Active or unknown schedule. Migration blocked.");
             report.AppendLine(de?"Keine Änderungen. Vor der Migration alle Zeitpläne prüfen.":"No changes. Review all schedules before migration.");
             return report.ToString();
         }

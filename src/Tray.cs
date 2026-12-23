@@ -46,7 +46,7 @@ namespace Pilot
         static extern bool DestroyIcon(IntPtr icon);
         readonly Forms.NotifyIcon icon=new Forms.NotifyIcon();
         readonly Forms.ContextMenuStrip menu=new Forms.ContextMenuStrip();
-        readonly Action show,check,deferred,exit,refresh;
+        readonly Action show,check,deferred,exit,refresh,settings;
         static string T(string en,string de)=>Desktop.German?de:en;
 
         internal static Icon CreateIcon()
@@ -65,9 +65,9 @@ namespace Pilot
             }
         }
 
-        internal Tray(Action show,Action check,Action deferred,Action exit,Action refresh)
+        internal Tray(Action show,Action check,Action deferred,Action exit,Action refresh,Action settings)
         {
-            this.show=show; this.check=check; this.deferred=deferred; this.exit=exit; this.refresh=refresh;
+            this.settings=settings;this.show=show; this.check=check; this.deferred=deferred; this.exit=exit; this.refresh=refresh;
             icon.Text="UpdatePilot";
             icon.Icon=CreateIcon();
             icon.DoubleClick+=(_,e)=>show();
@@ -96,6 +96,7 @@ namespace Pilot
             Add(T("Pause until tomorrow","Bis morgen pausieren"),()=>Change(DateTime.Today.AddDays(1).ToUniversalTime()));
             Add(T("Pause until resumed","Unbefristet pausieren"),()=>Change(DateTime.SpecifyKind(DateTime.MaxValue,DateTimeKind.Utc)));
             menu.Items.Add(new Forms.ToolStripSeparator());
+            Add(T("Settings","Einstellungen"),settings);
             Add(T("Exit","Beenden"),exit);
         }
         public void Notice(string message)=>icon.ShowBalloonTip(5000,"UpdatePilot",message,Forms.ToolTipIcon.Warning);

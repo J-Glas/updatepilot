@@ -80,17 +80,27 @@ namespace Pilot
                     signals<1 || (signals & ~(int)(RebootSignal.Cbs|RebootSignal.WindowsUpdate))!=0)return null;
                 result.RebootSignals=(RebootSignal)signals;
             }
-            return stamp.ToLocalTime().ToString("g")+"  ·  "+result.Package+"\n"+UpdateText.Result(result,de);
+            return stamp.ToLocalTime().ToString("g",Desktop.DisplayCulture)+"  ·  "+result.Package+"\n"+UpdateText.Result(result,de);
+        }
+
+        internal static string Redact(string line)
+        {
+            if(ParseUpdate(line,false)==null)return null;
+            var fields=line.Split('\t');
+            return string.Join(" ",Enum.Parse(typeof(UpdateState),fields[5]),Enum.Parse(typeof(UpdateDetail),fields[6]),
+                fields[7]==""?"":Enum.Parse(typeof(Decision),fields[7]),fields[10]);
         }
 
         static void OpenUpdates(Window owner)
         {
             CheckLog(Updates,false);
             var rows=Array.Empty<string>();
+            var records=Array.Empty<string>();
             if(File.Exists(Updates))
             {
                 if(new FileInfo(Updates).Length>70000)throw new IOException();
-                rows=File.ReadAllLines(Updates).Select(x=>ParseUpdate(x,Desktop.German)).Where(x=>x!=null).Reverse().ToArray();
+                records=File.ReadAllLines(Updates);
+                rows=records.Select(x=>ParseUpdate(x,Desktop.German)).Where(x=>x!=null).Reverse().ToArray();
             }
             var panel=new DockPanel{Margin=new Thickness(16)};
             var window=new Window{Owner=owner,Title=T("Manual update history","Manueller Update-Verlauf"),Width=650,Height=440,
@@ -102,9 +112,23 @@ namespace Pilot
                 try{CheckLog(Updates,false);File.Delete(Updates);window.Close();}
                 catch(Exception){MessageBox.Show(window,T("Check file access.","Dateizugriff prüfen."));}
             };
-            DockPanel.SetDock(clear,Dock.Top);panel.Children.Add(clear);
+            var bar=new WrapPanel();
+            var search=new TextBox{Width=160,Padding=new Thickness(4)};
+            AutomationProperties.SetName(search,T("Search updates","Updates suchen"));
+            var export=new Button{Content=T("Export outcomes only","Nur Ergebnisse exportieren")};
+            export.Click+=(_,e)=>{
+                try
+                {
+                    var save=new SaveFileDialog{FileName="outcomes.txt",Filter="Text|*.txt"};
+                    if(save.ShowDialog(window)==true)File.WriteAllLines(save.FileName,records.Select(Redact).Where(x=>x!=null));
+                }
+                catch(Exception){MessageBox.Show(window,T("Export failed.","Export fehlgeschlagen."));}
+            };
+            bar.Children.Add(search);bar.Children.Add(export);bar.Children.Add(clear);
+            DockPanel.SetDock(bar,Dock.Top);panel.Children.Add(bar);
             var list=new ListBox{ItemsSource=rows,Margin=new Thickness(0,12,0,0)};
             AutomationProperties.SetName(list,window.Title);
+            search.TextChanged+=(_,e)=>list.ItemsSource=rows.Where(x=>x.IndexOf(search.Text,StringComparison.CurrentCultureIgnoreCase)>=0);
             panel.Children.Add(list);
             window.ShowDialog();
         }
@@ -116,7 +140,7 @@ namespace Pilot
                 DateTimeStyles.RoundtripKind,out var stamp) || !int.TryParse(fields[1],out var count)
                 || !int.TryParse(fields[2],out var updates) || count<0 || updates<0 || updates>count ||
                 (fields[3]!="checked" && fields[3]!="partial") || (fields[4]!="online" && fields[4]!="local"))return null;
-            return stamp.ToLocalTime().ToString("g")+"   ·   "+count+T(" entries"," Einträge")+"   ·   "+
+            return stamp.ToLocalTime().ToString("g",Desktop.DisplayCulture)+"   ·   "+count+T(" entries"," Einträge")+"   ·   "+
                 (fields[4]=="online"?updates+" Updates":T("Local","Lokal"))+"   ·   "+
                 (fields[3]=="partial"?T("⚠ Partial","⚠ Unvollständig"):T("◇ Checked","◇ Geprüft"));
         }

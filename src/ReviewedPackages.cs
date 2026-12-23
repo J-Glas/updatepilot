@@ -13,7 +13,7 @@ namespace Pilot
         internal const string Local="LocalSend.LocalSend", Code="Anomaly.OpenCode";
         internal const string Source="Microsoft.Winget.Source_8wekyb3d8bbwe";
         internal const string LocalKey="{00809252-FEC6-448E-83B4-E7F55AE7E47D}_is1", CodeKey=Code+"_"+Source;
-        internal const string Override=" --override \"/SP- /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /RESTARTEXITCODE=3010 /NOCLOSEAPPLICATIONS /NOFORCECLOSEAPPLICATIONS /NORESTARTAPPLICATIONS /CURRENTUSER\"";
+        internal static string LocalOverride(string scope)=>" --override \"/SP- /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /RESTARTEXITCODE=3010 /NOCLOSEAPPLICATIONS /NOFORCECLOSEAPPLICATIONS /NORESTARTAPPLICATIONS "+(scope=="Machine"?"/ALLUSERS":"/CURRENTUSER")+"\"";
 
         internal static bool Same(string x,string y)=>string.Equals(x,y,StringComparison.OrdinalIgnoreCase);
         static bool Stable(string v)=>v!=null && Regex.IsMatch(v,@"\A(?:0|[1-9][0-9]{0,7})(?:\.(?:0|[1-9][0-9]{0,7})){2}\z");
@@ -22,13 +22,14 @@ namespace Pilot
         {
             bool local=Same(item.PackageId,Local);
             if(!local && !Same(item.PackageId,Code))return null;
-            string id="User/Registry64/"+(local?LocalKey:CodeKey);
+            string scope=local && Same(item.Scope,"Machine")?"Machine":"User";
+            string id=scope+"/Registry64/"+(local?LocalKey:CodeKey);
             string publisher=local?"Tien Do Nam":"OpenCode", kind=local?"inno":"portable";
-            if(item.Source!="Registry" || !Same(item.Id,id) || !Same(item.Scope,"User") ||
+            if(item.Source!="Registry" || !Same(item.Id,id) || !Same(item.Scope,scope) ||
                 !Same(item.Publisher,publisher) || !Same(item.Kind,kind) || !item.WinGetCandidate ||
                 !Stable(item.Version) || !Stable(item.Available) || new Version(item.Available)<=new Version(item.Version))
                 return null;
-            return new ManualProfile(local?Local:Code,item.Available,"User",kind,null,publisher,id,id,"x64",
+            return new ManualProfile(local?Local:Code,item.Available,scope,kind,null,publisher,id,id,"x64",
                 local?new[]{"localsend_app"}:new[]{"opencode","opencode-cli","opencode-desktop"},
                 1073741824,true,false,local,null);
         }
@@ -50,8 +51,9 @@ namespace Pilot
                 !Regex.IsMatch(hash,@"\A[a-fA-F0-9]{64}\z"))return null;
             string body=string.Join("\n",yaml.TrimStart('\uFEFF').Replace("\r\n","\n").Split('\n')
                 .Where(l=>l.Length>0 && !l.StartsWith("#",StringComparison.Ordinal)));
+            string selector="- Architecture: x64\n"+(local?"  Scope: "+p.Scope.ToLowerInvariant()+"\n":"");
             if(!body.StartsWith("PackageIdentifier: "+p.Package+"\nPackageVersion: "+v+"\n",StringComparison.Ordinal) ||
-                !body.Contains("  InstallerUrl: "+url+"\n  InstallerSha256: "+hash.ToUpperInvariant()+"\n") ||
+                !body.Contains(selector+"  InstallerUrl: "+url+"\n  InstallerSha256: "+hash.ToUpperInvariant()+"\n") ||
                 body.Contains("VERSION") || body.Contains("HASH") || body.Contains("DATE"))return null;
             body=Regex.Replace(body.Replace(v,"VERSION"),@"(?m)(?<=^  InstallerSha256: )[0-9A-F]{64}$","HASH");
             body=Regex.Replace(body,@"(?m)^ReleaseDate: [0-9]{4}-[0-9]{2}-[0-9]{2}$","ReleaseDate: DATE");

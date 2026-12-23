@@ -1,6 +1,6 @@
 # Migration plan
 
-Open Schedules to read selected WAU settings and known task states. No task change occurs until a separate schedule choice. Treat missing data as unknown. Do not enable a second installer.
+Open Migration preview to read selected WAU settings and known task states. This view has no task controls. The separate Schedules dialog controls only the UpdatePilot check. Treat missing data as unknown. Do not enable a second installer.
 
 Before migration, verify replacement acceptance in isolation. Back up the WAU registry key, custom files and exact task XML and enabled states in protected local storage. Include the SafeUpdates script and task. Test restoration on a disposable copy. Obtain explicit owner approval for the exact changes.
 

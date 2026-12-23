@@ -131,6 +131,7 @@ namespace Pilot
             }
             if (Is(item, "Windows Terminal", "Microsoft.WindowsTerminal")) yield return "WindowsTerminal";
             if (Is(item, "Microsoft Visual Studio Code", "Microsoft.VisualStudioCode")) yield return "Code";
+            if (ReviewedPackages.Same(item.PackageId,ReviewedPackages.Local)) yield return "localsend_app";
             if (Is(item, "Google Chrome", "Google.Chrome")) yield return "chrome";
             if (Is(item, "Microsoft Teams", "Microsoft.Teams")) yield return "ms-teams";
             if (Is(item, "OpenCode", "Anomaly.OpenCode.Desktop"))
@@ -204,6 +205,9 @@ namespace Pilot
                     else if (matches.Any(p => state.Services.Contains(p.Id)))
                         Mark(item, "Running", "A matching Windows service is active. Leave it running.",
                             "Ein zugehöriger Windows-Dienst ist aktiv. Lassen Sie ihn laufen.");
+                    else if (ReviewedPackages.Same(item.PackageId,ReviewedPackages.Local))
+                        Mark(item,"Running","Finish transfers. Exit LocalSend from the system tray. Then select Check updates.",
+                            "Übertragungen abschließen. LocalSend im Infobereich beenden. Dann Updates suchen wählen.");
                     else if (matches.Any(p => parents.Contains(p.Id)))
                         Mark(item, "Running", "A matching process has child processes. Wait for all tasks to finish.",
                             "Ein passender Prozess hat Unterprozesse. Warten Sie, bis alle Aufgaben beendet sind.");

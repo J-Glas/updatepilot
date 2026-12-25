@@ -1,5 +1,7 @@
 # Unreleased
 
+Add a read-only issue #6 profile review for LocalSend and OpenCode. The review keeps LocalSend, OpenCode CLI, OpenCode Desktop, Teams, and Chrome blocked pending the documented evidence and approvals. No app or safety behavior changes.
+
 Add a bilingual manual WinGet update queue with per-package confirmation, a fresh safety check, exact scoped handoff, post-install inventory verification, and local results. Fix case-insensitive Teams registration matching and avoid marking process inspection incomplete solely because an unrelated process has no path. The Windows build and automated tests passed with fake WinGet at `fe476c2`. The catalog ships no independently reviewed profiles: production updates remain blocked and live WinGet is unverified.
 
 Fix the owner-reported false restart deferral: pending file renames no longer block manual updates. The UI identifies the CBS or Windows Update signal that triggered a deferral and retains a confirmed signal if the other key is unreadable. The Windows build, automated regressions, and off-screen banner check passed at `60b15c5`; real registry-read failures and interactive visuals remain unverified.

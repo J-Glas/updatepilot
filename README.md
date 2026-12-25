@@ -64,6 +64,7 @@ Keep the matching setup file. Before removal, remove the optional daily check fr
 4. Use **Portable folder** to inspect top-level executables in one local directory for the current session.
 5. Use **Schedules** to inspect existing tasks. Cancel to leave schedules unchanged. **Check every 6 h** applies only while the window remains open.
 6. Use **History** to inspect, export, or delete local check counts.
+7. **Settings** stores language, theme, warning and optional-source preferences. Import/export contains settings only. **Delete local data** removes check history, update outcomes and pause markers while keeping settings.
 
 **More sources** optionally queries public GitHub releases for GitHub CLI and PowerShell and the Node.js version manifest. Results are same-major suggestions; existing WinGet candidates take priority. Review channel and architecture before any manual action.
 
@@ -89,3 +90,4 @@ Treat inventory and installer output as untrusted. Do not run elevated. A review
 ## License
 
 MIT — see [LICENSE](LICENSE).
+Manual-update history is searchable. **Export outcomes only** writes state/detail/decision/verification fields without package IDs, versions, timestamps or local paths.

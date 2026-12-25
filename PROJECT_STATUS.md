@@ -13,9 +13,9 @@ The following results were recorded on Windows before this documentation pass. T
 
 These results do not verify live WinGet, real inventory and feeds, a real registry-read failure, interactive visuals, or installer execution.
 
-## Release blockers
+## Release gates and blockers
 
-- Publication audit PR #12 is **BLOCKED** because personal author e-mail data remains in commit history. No history rewrite or visibility change is authorized by this branch.
+- Publication still requires explicit owner GO. The corrected e-mail audit allows `jens@j-glas.dev` and GitHub noreply addresses, finds no occurrence of the owner-denied address, and requires no history rewrite.
 - No independently reviewed production package profile ships.
 - The setup is unsigned.
 - Disposable-Windows-VM setup, removal, task identity, pause/resume, recovery, accessibility, and one authorized real update remain unverified.

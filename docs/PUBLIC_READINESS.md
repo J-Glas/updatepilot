@@ -1,6 +1,6 @@
 # Public-readiness and publication decision pack
 
-**Current verdict: NO-GO.** The repository remains private. This document prepares an owner decision; it does not authorize publication, merging, releases, visibility changes, or history rewriting.
+**Current verdict: GO for documentation and hygiene.** The repository remains private. This verdict does not authorize publication, merging, releases, visibility changes, or history rewriting; explicit owner GO is still required for each outward-facing action.
 
 ## 1. Documentation and hygiene status
 
@@ -12,95 +12,57 @@ Documentation and repository hygiene are ready for review:
 - `.gitattributes` normalizes text to LF; `.gitignore` covers build output, logs, local environment files, and signing material; `.editorconfig` defines consistent text handling.
 - No app code, tests, workflows, `SECURITY.md`, or `PRIVACY.md` content is changed by the hygiene branch.
 
-This is a documentation verdict only. It does not clear the history blocker below.
+## 2. Corrected e-mail audit
 
-## 2. Publication audit blocker
+The owner clarified the publication policy:
 
-PR #12 reported a **BLOCKED** publication audit:
+- **Allowed:** `jens@j-glas.dev` and GitHub noreply addresses, including `jens@users.noreply.github.com` and `177459291+J-Glas@users.noreply.github.com`.
+- **Denied:** the owner-designated `mailbox.org` address. Its exact value is intentionally not reproduced in this document.
+- **Rule:** only an exact match to the denied address blocks publication. Do not use a broad "personal e-mail" heuristic that blocks allowed business addresses, GitHub noreply addresses, or unrelated AI branches.
 
-- Personal author e-mail data was present in eight commits on `main` and inherited by descendant branches.
-- PR #12 listed affected SHAs `1e658ba`, `60b15c5`, `a2e7401`, `0359c1e`, `fe476c2`, `7909350`, `3bdc5ab`, and `13b9b2a` against its audited tip `ce96f3c`.
-- PR #12 reported no secrets, tokens, credentials, private paths, or IP addresses in the scanned files, blobs, or diffs.
-- This hygiene pass did not rerun or replace the full security audit.
+PR #12 incorrectly classified `jens@users.noreply.github.com` as a personal business contact. That address is a GitHub noreply address and is allowed.
 
-The current `main` tip used for this branch is `9de2856`. A read-only author scan at that tip finds eight affected commits with current SHAs `228cb37`, `cae9111`, `44da4db`, `930700b`, `f4c958c`, `08ed40c`, `bdb32cc`, and `c0d09bf`. The SHA difference shows why any remediation must rescan all refs rather than reuse PR #12's stale list.
+A read-only scan of all local Git objects on 2026-12-25 found:
 
-The personal address is intentionally not reproduced in this document.
+- **0** occurrences of the denied address.
+- **0** occurrences of `jens@j-glas.dev`; its presence would be allowed.
+- **19** occurrences of `jens@users.noreply.github.com` across commit and blob objects, including eight commit objects.
 
-## 3. Affected pull requests and branches
+The e-mail finding in PR #12 is therefore **cleared as a false positive**. No history rewrite, force-push, branch rebuild, or sanitized snapshot is required for this finding.
 
-All of the following are open and contain affected ancestors:
+## 3. Cross-AI and pull-request impact
 
-| PR | Head branch | Base | State | Consequence of history rewrite |
-| --- | --- | --- | --- | --- |
-| #7 | `codex/manual-profiles` | `main` | Draft | Rebase or recreate on rewritten base; old review/comment links may no longer resolve to the same commits. |
-| #8 | `codex/safe-queue` | `codex/manual-profiles` | Draft | Rebase after #7; the stacked relationship must be rebuilt. |
-| #9 | `codex/providers` | `codex/safe-queue` | Draft | Rebase after #8; the stacked relationship must be rebuilt. |
-| #10 | `codex/private-alpha` | `codex/providers` | Draft | Rebase after #9; the stacked relationship must be rebuilt. |
-| #12 | `agent/1271` | `main` | Open, audit BLOCKED | Recreate or update after the audit is rerun; do not treat the old audit as clearance. |
-| #13 | `agent/1351` | `main` | Open | Recreate or update because its base history changes. |
+This correction does **not** block or invalidate other AI branches:
 
-Remote branches requiring coordinated treatment include `main`, `agent/1271`, `agent/1351`, `cleanup/public-readiness-mit`, `codex/manual-profiles`, `codex/safe-queue`, `codex/providers`, `codex/private-alpha`, and `devin/1797099872-winget-execution-engine`.
+- PRs #7–#10, #12, and #13 do not need e-mail-driven rebases or recreation.
+- Existing stacked branches can continue independently.
+- PR #12 should be corrected or superseded so future audits do not reuse the false-positive list.
+- If the exact denied address is discovered later, remediate only the refs that actually contain it. Do not automatically rewrite or block unrelated branches.
 
-## 4. Owner options
+No new cross-AI dependency, required rebase, or repository-wide history gate is introduced by this document.
 
-### Option A — rewrite the private repository in place
+## 4. Publication sequence
 
-Use `git filter-repo --mailmap` (or an equivalent reviewed rewrite) to replace the personal author address with the maintainer-approved GitHub noreply address, then force-push every affected ref with `--force-with-lease`.
+1. Keep the repository private; do not merge or release anything without explicit authorization.
+2. Correct or supersede PR #12's e-mail finding with the owner-approved allow/deny rule.
+3. Rerun the exact denied-address scan together with the full security audit on the exact publication candidate.
+4. Resolve any separate security finding on its own evidence.
+5. Obtain the owner's explicit GO for visibility. Publication, merging, and releases remain separate authorized actions.
 
-**Consequences**
-
-- Every affected commit and descendant SHA changes.
-- PRs #7–#10 must be rebased or recreated in stack order.
-- PRs #12 and #13 must be updated or recreated against the rewritten base.
-- Reviews, comments, links, local clones, and any external references to old SHAs may become stale.
-- Old objects can remain accessible through direct SHA URLs until GitHub garbage-collects them; a rewrite is not a guarantee of immediate erasure.
-- All branches and tags must be inventoried before any force-push.
-- This option requires explicit owner authorization and a coordinated maintenance window.
-
-### Option B — create a fresh public repository from a sanitized snapshot
-
-Keep the private repository and its history unchanged. Create a new repository from a sanitized snapshot with no legacy history, or from a newly created sanitized history. Reapply only approved changes and migrate only content the owner wants public.
-
-**Consequences**
-
-- Commit history, stars, issues, PRs, reviews, and automation are not carried over automatically.
-- Existing PRs #7–#10, #12, and #13 cannot be merged as-is into the new history; approved changes must be reapplied or the old PRs archived.
-- Links and CI checks must be re-established.
-- This avoids force-pushing shared private branches and best matches the owner rule, at the cost of losing continuity.
-
-### Option C — remain private
-
-Take no publication action. This is the default until the owner explicitly chooses another option.
-
-## 5. Recommendation and sequence
-
-Recommend **Option B** for this small repository because it preserves the private record, avoids a coordinated force-push, and gives the cleanest public starting point.
-
-1. Keep the repository private and do not merge or release anything.
-2. Obtain the owner's explicit choice of Option A, B, or C.
-3. For Option B, create a private staging repository from a sanitized snapshot and reapply only approved changes.
-4. Rerun the full history, blob, diff, issue, PR, comment, and metadata audit on the exact publication candidate.
-5. Resolve any finding and record a new CLEAN verdict with the audited refs and revision.
-6. Obtain the owner's explicit GO for visibility. Publication is a separate action; merging and releases still require their own authorization.
-
-If the owner chooses Option A, first create protected backups of every ref, rewrite all affected branches and tags, rebuild the stacked PRs, rerun the full audit, and only then request GO.
-
-## 6. Repository-size report
+## 5. Repository-size report
 
 Measured on `main@9de2856` before this branch:
 
 - Git object database pack: approximately **178.26 KiB**; 372 packed objects.
 - Working-tree tracked files: approximately **225,869 bytes**.
 - Largest current tracked file: `src/Desktop.cs`, **22,350 bytes**.
-- Largest blob reachable from any ref: historical `src/Desktop.cs`, **29,335 bytes**.
+- Largest reachable historical blob: `src/Desktop.cs`, **29,335 bytes**.
 - No large binary fixture, screenshot, or generated build output is tracked.
 
-These figures describe the private repository, not a future sanitized snapshot.
-
-## 7. Flags for the security/documentation owners
+## 6. Flags for the security/documentation owners
 
 - `SECURITY.md` and `PRIVACY.md` were not modified, per scope. `SECURITY.md` asks for private reports but does not name a concrete private channel.
 - GitHub private vulnerability reporting was not enabled at the time of this check (API returned 404). Establish a private contact route before public release.
 - Verify the security contact link in `.github/ISSUE_TEMPLATE/config.yml` after repository settings are finalized.
-- PR #12 must be rerun against the exact final publication candidate; this document is not a security clearance.
+- PR #12's e-mail finding must be corrected; its other audit statements were not independently revalidated by this hygiene pass.
+- This document is not a security clearance and does not replace the final publication audit.

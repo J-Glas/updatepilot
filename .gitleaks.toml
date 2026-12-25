@@ -18,8 +18,14 @@ tags = ["privacy", "path"]
 [[rules]]
 id = "non-noreply-email"
 description = "Non-noreply e-mail address"
-regex = '''[A-Za-z0-9._%+-]+@(?!users\.noreply\.github\.com\b)[A-Za-z0-9.-]+\.[A-Za-z]{2,}'''
+regex = '''[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'''
 tags = ["privacy", "pii"]
+
+[rules.allowlist]
+description = "Allow GitHub noreply addresses"
+regexes = [
+  '''@users\.noreply\.github\.com\b''',
+]
 
 [allowlist]
 description = "Allow documentation examples and placeholder domains"

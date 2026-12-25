@@ -2,6 +2,8 @@
 
 Run `pwsh -NoProfile -File build.ps1 -Test`. This compiles with warnings as errors, opens an off-screen test window, tests provider records and safety scenarios, then installs and removes the embedded payload and shortcut in a unique temporary directory. Setup tests reject a changed file, duplicate install, locked file and conflicting shortcut. No real Start menu entry or task is created.
 
+From a fresh Windows clone, the reproducible CI command is `pwsh -NoProfile -File build.ps1 -Test`. GitHub Actions runs the same command on `windows-latest` for pushes to `main` and pull requests targeting `main`, then builds the unsigned archive and dependency/license reports. The workflow uploads logs, test binaries and SHA-256 checksums; it does not use `pull_request_target` or grant write permissions. Linux can inspect the source and workflow but cannot execute this WPF/.NET Framework suite.
+
 Run `out/preview3/Tests.exe --live` from the root to load the packaged WPF window, inspect local registrations, read scheduler state and query WinGet. This adds a local check to history. The harness reports only counts. The layout PNG uses fictional fixtures.
 
 Before alpha, use a disposable Windows VM. Verify standard-user setup and removal, task identity, pause, recovery and no elevated execution. Check English and German at 100–200% scaling with Narrator and high contrast. Test a real approved update with post-install scope and version verification. Preserve process activity and files on all failures.

@@ -24,9 +24,7 @@ namespace Pilot
         {
             try
             {
-                if(!Directory.Exists(Folder))return false;
                 CheckPath(Folder);
-                if(!File.Exists(Marker))return false;
                 CheckPath(Marker);
                 if(new FileInfo(Marker).Length>64)return true;
                 return Active(File.ReadAllText(Marker),DateTime.UtcNow);

@@ -4,6 +4,8 @@ Add a bilingual manual WinGet update queue with per-package confirmation, a fres
 
 Fix the owner-reported false restart deferral: pending file renames no longer block manual updates. The UI identifies the CBS or Windows Update signal that triggered a deferral and retains a confirmed signal if the other key is unreadable. The Windows build, automated regressions, and off-screen banner check passed at `60b15c5`; real registry-read failures and interactive visuals remain unverified.
 
+Add persisted DE/EN settings for appearance, warnings and optional sources, strict settings import/export, local diagnostics, scoped local-data deletion, searchable manual-update history and redacted outcome export. Add accessible names to settings controls and regression tests. Windows execution and interactive accessibility remain unverified; startup integration and automated WAU/SafeUpdates migration remain open.
+
 # 0.1.0-preview.3
 
 Show the reason for a pending restart. Exclude registrations without an available version from the deferred count.

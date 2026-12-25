@@ -15,6 +15,7 @@ namespace Pilot
             {
                 if(History.Parse("invalid")!=null || History.Parse("2026-12-12T12:00:00.0000000Z\t2\t1\tchecked\tonline")==null)
                     throw new Exception("History validation");
+                PrivateAlphaTests.Run();
                 var now=DateTime.UtcNow;
                 if(!Pause.Active("damaged",now) || !Pause.Active(now.AddHours(1).ToString("O"),now)
                     || Pause.Active(now.AddSeconds(-1).ToString("O"),now))throw new Exception("Pause");
@@ -33,6 +34,7 @@ namespace Pilot
                 win.ShowActivated=false;
                 win.ShowInTaskbar=false;
                 win.Show();
+                PrivateAlphaTests.Gui(win);
                 win.Arrange(new Rect(0,0,1080,690));
                 win.UpdateLayout();
                 if(win.ActualWidth<660)throw new Exception("Layout");

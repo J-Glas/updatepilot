@@ -18,3 +18,20 @@ Historical simulated installer outcomes and isolated file setup PASS. Live third
 The optional GitHub and Node.js metadata checks passed live. Tray pause parsing passed offline tests. Interactive tray and task changes remain NOT VERIFIED.
 Preview 2 adds automatic Windows theme selection and per-package instructions. Live installer execution stays disabled.
 Preview 3 displays a pending Windows restart and counts deferred candidates only. A restart does not start an installation.
+
+## Section 22 private-alpha checklist — 2026-12-25
+
+Evidence labels are deliberate: **implemented** is not **tested**, and **tested** is not **live-verified**.
+
+| Area | Implemented | Tested / evidence | Verified / open limit |
+| --- | --- | --- | --- |
+| CI and reproducible build | `windows-latest` workflow in PR #18; one-command build in `TESTING.md` | Local `git diff --check`, YAML parse and `actionlint 1.7.12` passed | **NOT VERIFIED:** GitHub blocked run [51817516416](https://github.com/J-Glas/updatepilot/actions/runs/51817516416) before any step because of account billing/spending limits |
+| Overview, inventory, details, queue, history | Existing WPF sections plus settings, searchable update history and redacted outcome export in this branch | Existing off-screen suite plus new settings/parser/redaction/local-deletion tests | Interactive keyboard, Narrator, high contrast, 100–200% DPI and reduced motion **NOT VERIFIED** |
+| Settings and privacy | DE/EN, System/Light/Dark, tray warnings, optional feeds, diagnostics, import/export/reset, local-data deletion; startup explicitly labeled unavailable | Strict settings round-trip/corrupt-input tests; off-screen settings accessibility-name test | Registry persistence and interactive behavior **NOT VERIFIED**; startup integration remains open |
+| Tray and automation | Existing tray actions, pauses, six-hour checks and optional daily task | Existing fake/injected tests; no host task changes in this work | Interactive tray, task identity, pause/recovery and standard-user VM behavior **NOT VERIFIED** |
+| Existing-updater handling | Read-only WAU/SafeUpdates task and settings preview | Existing preview code reviewed; no migration executed | Config backup, reversible migration and restore implementation **NOT IMPLEMENTED**; requires owner-approved design and disposable Windows VM |
+| Packaging | Portable ZIP and per-user setup; dependency/license/SBOM/checksum reports added in PR #18 | Historical isolated `SetupTest` evidence; package checks added but not executed on this head | Unsigned status unchanged; VM install/removal, signing and commercial review **NOT VERIFIED** |
+| Performance | Existing virtualized inventory; diagnostics show process memory | Historical synthetic WPF timings only | Standalone idle CPU/memory/startup and cached-inventory targets **NOT VERIFIED** |
+| Privacy | Local-first storage, no account/telemetry, documented endpoints, settings-only import, scoped local-data deletion | New redaction and deletion-scope tests | Live network/endpoint review and interactive deletion **NOT VERIFIED** |
+
+No host migration, task change, real installer, real update, merge, public change or release was performed. Private-alpha acceptance remains **BLOCKED** by the CI runner/billing blocker and the explicitly unverified VM, accessibility, migration and signing items above.

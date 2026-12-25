@@ -8,3 +8,7 @@
 - Daily task writes need VM verification. The task skips a busy session and needs a stable path. Remove it before moving the executable. Session preferences reset at exit.
 - Some provider fields use original English text. Full DPI, screen reader and keyboard coverage remain open. Tray actions and warning delivery still need interactive verification. No persistent installation queue or repair workflow exists.
 - The setup is unsigned. Keep the matching setup for removal. No VM installation or commercial review has passed.
+- Settings are new and have no executed Windows CI evidence yet. Startup integration is explicitly unavailable; the optional daily task remains the only startup-like scheduling feature.
+- Update-history export is redacted to outcomes only. Interactive screen-reader, high-contrast, DPI and keyboard review remains open.
+- WAU/SafeUpdates handling is still read-only preview only. Automated config backup, reversible migration and restore are not implemented and require explicit owner approval plus a disposable Windows VM.
+- GitHub Actions currently cannot start `windows-latest` because the account billing/spending check fails; skipped or unstarted runs are not verification.

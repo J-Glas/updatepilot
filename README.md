@@ -12,6 +12,7 @@ For a Start menu entry, run `out/preview3/UpdatePilotSetup.exe`. Keep that setup
 4. Use **Portable folder** to inspect top-level executables in one local directory for this session.
 5. **Schedules** displays existing tasks and selected WAU settings. Cancel to leave all schedules unchanged. **Check every 6 h** applies only while the window stays open.
 6. **History** shows check counts. Export or delete them there.
+7. **Settings** stores language, theme, warning and optional-source preferences. Import/export contains settings only. **Delete local data** removes check history, update outcomes and pause markers while keeping settings.
 
 No third-party installer runs. No task is created during setup. Read [limitations](KNOWN_ISSUES.md) before use.
 
@@ -22,3 +23,5 @@ Select **Hide to tray** to keep the monitor open. Right-click the tray icon for 
 Select **Theme → System** to follow the Windows app mode. Light and Dark override it. Windows high contrast takes priority.
 
 Select **Check updates → Updates**. Select a row and then **How to update**. Read the protection reason first. Resolve pending restarts when work permits. The external update is manual. Check again afterwards. Close a running preview before opening another version.
+
+Manual-update history is searchable. **Export outcomes only** writes state/detail/decision/verification fields without package IDs, versions, timestamps or local paths.

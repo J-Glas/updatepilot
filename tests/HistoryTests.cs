@@ -31,7 +31,7 @@ namespace Pilot
             line=History.UpdateLine(result);
             Expect(!line.Contains("private-name") && History.ParseUpdate(line,false)!=null,
                 "unsafe package identity was not redacted");
-            Expect(History.ParseUpdate(line.Replace("\tcompleted\t","\tNotAState\t"),false)==null,
+            Expect(History.ParseUpdate(line.Replace("\tCompleted\t","\tNotAState\t"),false)==null,
                 "corrupt update state accepted");
             Expect(History.ParseUpdate(line.Replace("\tverified","\tunknown"),false)==null,
                 "corrupt verification marker accepted");

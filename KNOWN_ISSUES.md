@@ -1,5 +1,9 @@
 # Open limits
 
+## Package profile review
+
+LocalSend and OpenCode CLI remain blocked pending the findings in [issue #6 profile review](docs/PROFILE-REVIEW-ISSUE-6.md). OpenCode Desktop, Microsoft Teams, and Google Chrome also remain blocked. No production package profile is approved by that review.
+
 - WinGet must support English detailed output. Source failure gives an incomplete scan. Some registrations lack version, path or scope. A candidate is advisory. Local-only scans have no update data.
 - The current user and machine registry do not provide full SYSTEM context. The app has no verified COM update provider, general vendor discovery or installed manager integrations beyond WinGet.
 - The manual queue requires an independently reviewed profile and artifact verification. No such profile is shipped. The Windows build, fake WinGet and unit tests, and off-screen WPF layout check passed at `fe476c2`. Real WinGet, live inventory and feeds, and visual/manual UI review remain unverified for issue #1.

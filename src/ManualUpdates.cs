@@ -43,13 +43,16 @@ namespace Pilot
             string installedId,string targetId,string architecture,string[] processNames,long minimumFreeBytes,bool silent,
             bool allUsers,bool mayNeedRestart,Func<string,Action<UpdateState>,CancellationToken,bool> verifyArtifact)
         {
+            bool delegated=(technology=="inno" && package==ReviewedPackages.Local ||
+                technology=="portable" && package==ReviewedPackages.Code) && scope=="User" && architecture=="x64" &&
+                silent && digest==null && verifyArtifact==null;
             if(!SafeToken(package) || !SafeToken(target) || (scope!="User" && scope!="Machine") ||
-                (technology!="MSI" && technology!="MSIX") || digest==null ||
-                !Regex.IsMatch(digest,@"\A[0-9A-Fa-f]{64}\z") || string.IsNullOrWhiteSpace(publisher) ||
+                (!delegated && ((technology!="MSI" && technology!="MSIX") || digest==null ||
+                !Regex.IsMatch(digest,@"\A[0-9A-Fa-f]{64}\z"))) || string.IsNullOrWhiteSpace(publisher) ||
                 string.IsNullOrWhiteSpace(installedId) || string.IsNullOrWhiteSpace(targetId) ||
                 (architecture!="x64" && architecture!="x86" && architecture!="arm64") ||
                 processNames==null || processNames.Length==0 || processNames.Any(string.IsNullOrWhiteSpace) ||
-                minimumFreeBytes<=0 || (allUsers && (scope!="Machine" || technology!="MSI")) || verifyArtifact==null)
+                minimumFreeBytes<=0 || (allUsers && (scope!="Machine" || technology!="MSI")) || (!delegated && verifyArtifact==null))
                 throw new ArgumentException("Invalid reviewed profile");
             Package=package;Target=target;Scope=scope;Technology=technology;Digest=digest;
             Publisher=publisher;InstalledId=installedId;TargetId=targetId;Architecture=architecture;
@@ -57,11 +60,14 @@ namespace Pilot
             Silent=silent;AllUsers=allUsers;MayNeedRestart=mayNeedRestart;VerifyArtifact=verifyArtifact;
         }
 
-        internal string Arguments =>
-            "upgrade --id "+Package+" --exact --source winget --version "+Target+
+        internal bool Delegated => Digest==null;
+        internal string Selection =>
+            "--id "+Package+" --exact --source winget --version "+Target+
             " --scope "+Scope.ToLowerInvariant()+" --architecture "+Architecture+
-            " --installer-type "+Technology.ToLowerInvariant()+" --skip-dependencies"+
+            " --installer-type "+Technology.ToLowerInvariant();
+        internal string Arguments => "upgrade "+Selection+" --skip-dependencies"+
             (Silent?" --silent --disable-interactivity":" --interactive")+
+            (Technology=="inno"?ReviewedPackages.Override:"")+
             (AllUsers?" --custom ALLUSERS=1":"");
     }
 
@@ -69,7 +75,7 @@ namespace Pilot
     {
         internal IReadOnlyList<Item> Items=Array.Empty<Item>();
         internal bool SourceTrusted, SourceUnavailable, InventoryComplete;
-        internal string Cli;
+        internal string Cli, ManifestHash;
     }
 
     internal sealed class ManualConditions
@@ -103,11 +109,12 @@ namespace Pilot
     {
         readonly IManualWinGet winget;
         readonly ManualProfile[] profiles;
+        readonly bool catalog;
         int active;
-        internal static ManualUpdates Create() => new ManualUpdates(new WindowsManualWinGet(),Array.Empty<ManualProfile>());
-        internal ManualUpdates(IManualWinGet winget,IEnumerable<ManualProfile> profiles)
+        internal static ManualUpdates Create() => new ManualUpdates(new WindowsManualWinGet(),Array.Empty<ManualProfile>(),true);
+        internal ManualUpdates(IManualWinGet winget,IEnumerable<ManualProfile> profiles,bool catalog=false)
         {
-            this.winget=winget;
+            this.winget=winget;this.catalog=catalog;
             this.profiles=profiles.ToArray();
         }
 
@@ -117,12 +124,20 @@ namespace Pilot
         static bool Identity(Item item, ManualProfile p, string id) =>
             Local(item) && Same(item.Id,id) && Same(item.Publisher,p.Publisher) && Same(item.Kind,p.Technology);
 
+        static bool Ambiguous(IReadOnlyList<Item> items,ManualProfile p)
+        {
+            string key=p.InstalledId.Substring(p.InstalledId.LastIndexOf('/'));
+            return items.Count(i=>Same(i.PackageId,p.Package))>1 ||
+                items.Count(i=>i.Source=="Registry" && i.Id.EndsWith(key,StringComparison.OrdinalIgnoreCase))!=1;
+        }
+
         static Evidence Assess(Item item,ManualProfile profile,ManualInspection inspection,ManualConditions c,bool artifact,bool confirmed)
         {
             bool running=c.Activity!=null && Safety.IsRunning(item,c.Activity,profile.ProcessNames);
             return new Evidence {
                 Package=profile.Package,Version=item.Version,Target=profile.Target,Scope=profile.Scope,
-                Technology=profile.Technology,Digest=profile.Digest,ProfileVerified=true,ArtifactVerified=artifact,
+                Technology=profile.Technology,Digest=profile.Digest??inspection.ManifestHash,ProfileVerified=true,
+                ArtifactVerified=artifact && !profile.Delegated,WinGetHashRequired=profile.Delegated && artifact,
                 SourceTrusted=inspection.SourceTrusted,ScopeMatches=Same(item.Scope,profile.Scope),
                 UpgradeVerified=item.WinGetCandidate && item.Available==profile.Target,
                 Allowed=c.PolicyAllowed,Visible=inspection.InventoryComplete && c.Activity!=null &&
@@ -159,7 +174,8 @@ namespace Pilot
                     return Stop(Decision.BlockUntrustedSource);
                 if(!Known(selected.Scope))return Stop(Decision.BlockScopeConflict);
                 if(!Local(selected))return Stop(Decision.BlockUnknownInstaller);
-                var candidates=profiles.Where(p=>Same(p.Package,selected.PackageId) && p.Target==selected.Available &&
+                var resolved=catalog?ReviewedPackages.Resolve(selected):null;
+                var candidates=(resolved==null?profiles:new[]{resolved}).Where(p=>Same(p.Package,selected.PackageId) && p.Target==selected.Available &&
                     Identity(selected,p,p.InstalledId)).ToList();
                 var eligible=candidates.Where(p=>Same(p.Scope,selected.Scope)).ToList();
                 if(eligible.Count!=1)
@@ -183,6 +199,8 @@ namespace Pilot
                     if(inspection.SourceUnavailable){reason=Decision.BlockUntrustedSource;result.Detail=UpdateDetail.SourceUnavailable;return null;}
                     if(!inspection.SourceTrusted){reason=Decision.BlockUntrustedSource;return null;}
                     if(!inspection.InventoryComplete){reason=Decision.BlockInsufficientInformation;return null;}
+                    if(profile.Delegated && Ambiguous(inspection.Items,profile))
+                    {reason=Decision.BlockScopeConflict;return null;}
                     var local=inspection.Items.Where(x=>Identity(x,profile,profile.InstalledId) ||
                         Identity(x,profile,profile.TargetId)).ToList();
                     var installed=local.Where(x=>Same(x.Scope,profile.Scope)).ToList();
@@ -255,7 +273,9 @@ namespace Pilot
                 progress(UpdateState.VerifyingInstallation);
                 try
                 {
-                    var found=winget.Reinventory().Where(x=>Identity(x,profile,profile.TargetId) ||
+                    var inventory=winget.Reinventory();
+                    if(profile.Delegated && Ambiguous(inventory,profile))return End(UpdateState.Failed,UpdateDetail.ScopeMismatch);
+                    var found=inventory.Where(x=>Identity(x,profile,profile.TargetId) ||
                         Identity(x,profile,profile.InstalledId)).ToList();
                     if(found.Count==1)result.ObservedVersion=found[0].Version;
                     if(failure==UpdateDetail.None && found.Any(x=>!Same(x.Scope,profile.Scope)))

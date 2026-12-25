@@ -1,6 +1,10 @@
+## #6 · Review manual LocalSend and OpenCode CLI updates
+
+Issue #6 adds user x64 profiles for LocalSend.LocalSend and Anomaly.OpenCode. Each update requires confirmation. WinGet checks the hash. UpdatePilot checks the registration and target version again. Test both packages in a disposable Windows VM with approval. Keep the existing preview open if it is in use.
+
 # Continuation
 
-Read PROJECT_STATUS.md, KNOWN_ISSUES.md and ROADMAP.md. Issue #1 adds a manual WinGet queue and a fail-closed execution path. The built-in reviewed profile catalog is empty; there is no eligible live package. Do not approve a profile based on WinGet inventory hints or fake test results.
+Read PROJECT_STATUS.md, KNOWN_ISSUES.md and ROADMAP.md. Issue #1 adds a manual WinGet queue and a fail-closed execution path. At the issue #1 baseline the profile catalog was empty; there is no eligible live package. Do not approve a profile based on WinGet inventory hints or fake test results.
 
 Windows verification before the restart-signal fix, at `fe476c2`: `powershell -NoProfile -File build.ps1 -Test` passed on Windows PowerShell 5.1 with Visual Studio Build Tools (MSBuild and Roslyn). All four binaries built; `Tests.exe`, `SetupTest.exe`, and the off-screen WPF layout check passed. The earlier `7909350` run failed in `GuiAndScheduled` because its owner window had not been shown; `fe476c2` fixes only the test fixture.
 

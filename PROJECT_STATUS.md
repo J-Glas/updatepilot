@@ -1,8 +1,14 @@
+## #6 · Review manual LocalSend and OpenCode CLI updates
+
+Issue #6 adds user x64 profiles for LocalSend.LocalSend and Anomaly.OpenCode. Each update requires confirmation. WinGet checks the hash. UpdatePilot checks the registration and target version again.
+
+Windows build and simulated tests PASS with isolated output. Live updates NOT VERIFIED. OpenCode Desktop can terminate processes. Teams Store identity and Chrome user versus machine registration need separate reviews. All three remain blocked. Manifest format changes block installation.
+
 # Monitor preview
 
 Phase 1 with partial work on safety, scheduling and packaging. Private alpha acceptance remains BLOCKED.
 
-Issue #1 implements a confirm-and-recheck manual queue, exact scoped WinGet handoff, post-install verification and local result history. No independently reviewed profiles are shipped, so all production packages remain ineligible for installation.
+Issue #1 implements a confirm-and-recheck manual queue, exact scoped WinGet handoff, post-install verification and local result history. At the issue #1 baseline no independently reviewed profiles were shipped, so all production packages remain ineligible for installation.
 
 ### Issue #1 Windows build and automated tests
 

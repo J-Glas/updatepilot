@@ -74,8 +74,13 @@ namespace Pilot
             return conditions;
         }
 
-        public bool Verify(ManualInspection inspection,ManualProfile profile,Action<UpdateState> progress,CancellationToken cancel) =>
-            profile.VerifyArtifact(inspection.Cli,progress,cancel) && Inventory.TrustedWinGet(inspection.Cli);
+        public bool Verify(ManualInspection inspection,ManualProfile profile,Action<UpdateState> progress,CancellationToken cancel)
+        {
+            if(profile.Delegated)
+                inspection.ManifestHash=ReviewedPackages.Inspect(inspection.Cli,profile,cancel);
+            else if(!profile.VerifyArtifact(inspection.Cli,progress,cancel))return false;
+            return (!profile.Delegated || inspection.ManifestHash!=null) && Inventory.TrustedWinGet(inspection.Cli);
+        }
 
         public int Upgrade(ManualInspection inspection,ManualProfile profile)
         {

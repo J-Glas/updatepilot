@@ -23,6 +23,7 @@ namespace Pilot
         public string Digest {get;set;}
         public bool SourceTrusted {get;set;}
         public bool ProfileVerified {get;set;}
+        public bool WinGetHashRequired {get;set;}
         public bool ArtifactVerified {get;set;}
         public bool ScopeMatches {get;set;}
         public bool UpgradeVerified {get;set;}
@@ -49,7 +50,7 @@ namespace Pilot
                new[]{e.Package,e.Version,e.Target,e.Scope,e.Technology,e.Digest}.Any(x=>
                    string.IsNullOrWhiteSpace(x) || x.Equals("Unknown",StringComparison.OrdinalIgnoreCase)))
                 return Decision.BlockInsufficientInformation;
-            if(!e.SourceTrusted || !e.ArtifactVerified)return Decision.BlockUntrustedSource;
+            if(!e.SourceTrusted || (!e.ArtifactVerified && !e.WinGetHashRequired))return Decision.BlockUntrustedSource;
             if(!e.ScopeMatches)return Decision.BlockScopeConflict;
             if(!e.UpgradeVerified || e.Version==e.Target)return Decision.BlockVersionConflict;
             if(!e.ProfileVerified)return Decision.BlockUnknownInstaller;
@@ -80,7 +81,7 @@ namespace Pilot
             if(current==null || original.Package!=current.Package || original.Version!=current.Version ||
                original.Target!=current.Target || original.Scope!=current.Scope ||
                original.Technology!=current.Technology || original.Digest!=current.Digest ||
-               original.Automatic!=current.Automatic)return Decision.BlockInsufficientInformation;
+               original.WinGetHashRequired!=current.WinGetHashRequired || original.Automatic!=current.Automatic)return Decision.BlockInsufficientInformation;
             return Assess(current);
         }
     }

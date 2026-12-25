@@ -3,7 +3,7 @@ namespace Pilot
 {
     internal static class ReviewTests
     {
-        static Evidence Fixture() => new Evidence {
+        internal static Evidence Fixture() => new Evidence {
             Package="Test.Editor",Version="1",Target="2",Scope="User",Technology="MSI",Digest="test digest",
             SourceTrusted=true,ArtifactVerified=true,ScopeMatches=true,UpgradeVerified=true,Allowed=true,
             Visible=true,Idle=true,Online=true,PowerOk=true,SpaceOk=true,WindowOpen=true,Automatic=true,

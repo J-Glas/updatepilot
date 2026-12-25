@@ -111,10 +111,11 @@ namespace Pilot
         readonly ManualProfile[] profiles;
         readonly bool catalog;
         int active;
-        internal static ManualUpdates Create() => new ManualUpdates(new WindowsManualWinGet(),Array.Empty<ManualProfile>(),true);
-        internal ManualUpdates(IManualWinGet winget,IEnumerable<ManualProfile> profiles,bool catalog=false)
+        readonly string storage;
+        internal static ManualUpdates Create() => new ManualUpdates(new WindowsManualWinGet(),Array.Empty<ManualProfile>(),true,PolicyQueue.Root);
+        internal ManualUpdates(IManualWinGet winget,IEnumerable<ManualProfile> profiles,bool catalog=false,string storage=null)
         {
-            this.winget=winget;this.catalog=catalog;
+            this.winget=winget;this.catalog=catalog;this.storage=storage;
             this.profiles=profiles.ToArray();
         }
 
@@ -148,6 +149,34 @@ namespace Pilot
         }
 
         internal ManualResult Run(Item selected,Func<ManualProfile,bool> confirm,Action<UpdateState> progress,CancellationToken cancel)
+        {
+            if(storage==null || ReviewedPackages.Resolve(selected)==null)return Execute(selected,confirm,progress,cancel);
+            var blocked=new ManualResult{Package=selected.PackageId,OldVersion=selected.Version,TargetVersion=selected.Available,
+                State=UpdateState.Failed,Decision=Decision.BlockPolicy};
+            try
+            {
+                using(var queue=new PolicyQueue(storage))
+                {
+                    var job=queue.Get(selected);
+                    if(!queue.Ready(job,DateTime.UtcNow))return blocked;
+                    queue.Save();
+                    var result=Execute(selected,confirm,state=>{
+                        if(state==UpdateState.Installing)
+                        {
+                            job.State=JobState.Installing;
+                            queue.Save();
+                        }
+                        progress(state);
+                    },cancel);
+                    try{queue.Finish(job,result,DateTime.UtcNow);}
+                    catch(Exception){result.State=UpdateState.Failed;result.Detail=UpdateDetail.NotVerified;}
+                    return result;
+                }
+            }
+            catch(Exception){return blocked;}
+        }
+
+        ManualResult Execute(Item selected,Func<ManualProfile,bool> confirm,Action<UpdateState> progress,CancellationToken cancel)
         {
             var watch=Stopwatch.StartNew();
             var result=new ManualResult{Package=selected.PackageId,OldVersion=selected.Version,TargetVersion=selected.Available};

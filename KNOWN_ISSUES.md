@@ -1,3 +1,7 @@
+## #2 · Persist queue state and application policies
+
+Automatic dispatch has simulated evidence only. No package has automatic approval. Scheduled scans record decisions only. Live dependency, idle and active-hours probes and notification actions remain open.
+
 ## #6 · Review manual LocalSend and OpenCode CLI updates
 
 OpenCode Desktop can terminate processes. Teams Store identity and Chrome user versus machine registration need separate reviews. All three remain blocked. Manifest format changes block installation.
@@ -10,5 +14,5 @@ OpenCode Desktop can terminate processes. Teams Store identity and Chrome user v
 - The owner reported a false restart warning that persisted after a restart and Windows Update. Pending file renames no longer block updates; CBS `RebootPending` and Windows Update `RebootRequired` still defer and are named in the UI. The Windows build, automated regressions (including simulated registry-read failures), and off-screen banner check passed at `60b15c5`. A real registry-read failure and interactive visuals remain unverified.
 - Process and service inspection can be incomplete, and aliases and shared folders can affect results. The evidence can age between the last check and handoff. There is no rollback, Restart Manager inspection or live workload probe. WinGet download and install phases can be opaque after handoff; the queue does not invent percentages or interrupt the installer.
 - Daily task writes need VM verification. The task skips a busy session and needs a stable path. Remove it before moving the executable. Session preferences reset at exit.
-- Some provider fields use original English text. Full DPI, screen reader and keyboard coverage remain open. Tray actions and warning delivery still need interactive verification. No persistent installation queue or repair workflow exists.
+- Some provider fields use original English text. Full DPI, screen reader and keyboard coverage remain open. Tray actions and warning delivery still need interactive verification. A repair workflow remains open.
 - The setup is unsigned. Keep the matching setup for removal. No VM installation or commercial review has passed.

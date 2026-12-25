@@ -1,3 +1,7 @@
+## #2 · Persist queue state and application policies
+
+Issue #2 adds an exclusive queue lease, atomic job records, retry delays, pins, exclusions, policy controls and five mode decisions. Interrupted handoffs require review. Review queue recovery in a disposable Windows session. Never replay an interrupted handoff.
+
 ## #6 · Review manual LocalSend and OpenCode CLI updates
 
 Issue #6 adds user x64 profiles for LocalSend.LocalSend and Anomaly.OpenCode. Each update requires confirmation. WinGet checks the hash. UpdatePilot checks the registration and target version again. Test both packages in a disposable Windows VM with approval. Keep the existing preview open if it is in use.

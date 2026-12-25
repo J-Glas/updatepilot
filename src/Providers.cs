@@ -26,11 +26,22 @@ namespace Pilot
         {
             if(string.IsNullOrEmpty(root) || root.Length<3 || root[1]!=':' || root[2]!='\\' ||
                 new DriveInfo(root.Substring(0,3)).DriveType!=DriveType.Fixed)return;
-            var path=Path.Combine(root,relative);
-            if(!File.Exists(path))return;
-            for(FileSystemInfo node=new FileInfo(path);node!=null;
-                node=node is FileInfo file?file.Directory:((DirectoryInfo)node).Parent)
-                if((node.Attributes&FileAttributes.ReparsePoint)!=0)return;
+            try
+            {
+                for(var ancestor=new DirectoryInfo(root);ancestor!=null;ancestor=ancestor.Parent)
+                    if((ancestor.Attributes&FileAttributes.ReparsePoint)!=0)return;
+                string current=root;
+                var parts=relative.Split('\\');
+                for(int i=0;i<parts.Length;i++)
+                {
+                    current=Path.Combine(current,parts[i]);
+                    var attrs=File.GetAttributes(current);
+                    if((attrs&FileAttributes.ReparsePoint)!=0)return;
+                    bool isDir=(attrs&FileAttributes.Directory)!=0;
+                    if(i==parts.Length-1?isDir:!isDir)return;
+                }
+            }
+            catch(Exception){return;}
             items.Add(new Item{Id="manager/"+manager,Name=manager,Source="Manager",Kind="CLI",Scope=scope});
         }
     }

@@ -1,6 +1,0 @@
-{
-    "commands": {
-        "build": "pwsh -NoProfile -File build.ps1",
-        "test": "pwsh -NoProfile -File build.ps1 -Test"
-    }
-}

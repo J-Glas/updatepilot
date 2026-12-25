@@ -1,0 +1,32 @@
+name: Feature request
+description: Propose a scoped improvement that preserves UpdatePilot's fail-closed model.
+title: "feat: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What user problem should this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Safety and privacy impact
+      description: Explain installer, privilege, data-flow, and ambiguity implications.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Verification plan
+      description: List offline, fake-WinGet, and disposable-Windows-VM checks.
+    validations:
+      required: true

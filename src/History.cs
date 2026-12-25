@@ -16,11 +16,13 @@ namespace Pilot
         static readonly string Updates=Path.Combine(Folder,"updates.tsv");
         static string T(string en,string de)=>Desktop.German?de:en;
 
-        static void CheckLog(string path,bool write)
+        static void CheckLog(string path,bool write) => CheckLog(path,write,Folder);
+
+        internal static void CheckLog(string path,bool write,string folder)
         {
-            if(write)Directory.CreateDirectory(Folder);
-            if(!Directory.Exists(Folder))return;
-            if((File.GetAttributes(Folder)&FileAttributes.ReparsePoint)!=0)throw new IOException();
+            if(write)Directory.CreateDirectory(folder);
+            if(!Directory.Exists(folder))return;
+            if((File.GetAttributes(folder)&FileAttributes.ReparsePoint)!=0)throw new IOException();
             if(File.Exists(path))
             {
                 if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)throw new IOException();

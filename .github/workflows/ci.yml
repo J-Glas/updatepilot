@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Scan current tree and history for secrets
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3
+        env:
+          GITLEAKS_ENABLE_COMMENTS: "false"
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
+          GITLEAKS_ENABLE_SUMMARY: "true"
+
+      - name: Build and run simulated tests
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory out/preview3 -Force | Out-Null
+          & pwsh -NoProfile -File build.ps1 -Test *>&1 | Tee-Object -FilePath out/preview3/windows-tests.log
+          exit $LASTEXITCODE
+
+      - name: Build archive and dependency/license reports
+        shell: pwsh
+        run: |
+          & pwsh -NoProfile -File package.ps1 *>&1 | Tee-Object -FilePath out/preview3/windows-package.log
+          exit $LASTEXITCODE
+
+      - name: Upload test evidence and checksummed reports
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: windows-ci-${{ github.sha }}
+          if-no-files-found: warn
+          retention-days: 7
+          path: |
+            out/preview3/windows-tests.log
+            out/preview3/windows-package.log
+            out/preview3/Tests.exe
+            out/preview3/SetupTest.exe
+            out/preview3/layout.png
+            out/preview3/*.zip
+            out/preview3/*.sha256
+            out/preview3/SHA256SUMS.txt
+            out/preview3/artifact-sha256.txt
+            out/preview3/sbom.json
+            out/preview3/dependencies.txt
+            out/preview3/license-report.txt

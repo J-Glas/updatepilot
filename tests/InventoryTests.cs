@@ -12,6 +12,8 @@ namespace Pilot
                 ""Identifier"":""Microsoft.Winget.Source_8wekyb3d8bbwe"",""Type"":""Microsoft.PreIndexed.Package""}";
             if (!Inventory.IsDefaultSource(source) || Inventory.IsDefaultSource(source.Replace("https:", "http:")))
                 throw new Exception("Source validation failed.");
+            if (Inventory.UpdateArguments.IndexOf("--output-locale en-US", StringComparison.Ordinal)<0)
+                throw new Exception("WinGet output locale is not pinned.");
 
             const string fixture = @"(1/1) Beispiel Anwendung [Example.Tool]
 Version: 1.0
@@ -55,6 +57,17 @@ Available Upgrades:
                 catch (InvalidDataException) { continue; }
                 throw new Exception("Unsupported metadata was accepted.");
             }
+            const string localizedFields = @"(1/1) Beispiel Anwendung [Example.Tool]
+Version: 1.0
+Produktcode: Example
+Installationsbereich: User
+Verfügbare Upgrades:
+  winget [2.0]
+";
+            bool localizedRejected=false;
+            try { Inventory.ParseDetails(localizedFields, new List<Item>()); }
+            catch (InvalidDataException) { localizedRejected=true; }
+            if(!localizedRejected)throw new Exception("Unexpectedly localized field labels were accepted.");
             try { Inventory.Portable(@"\\invalid\share"); }
             catch (InvalidDataException) { return; }
             throw new Exception("Network folder accepted.");

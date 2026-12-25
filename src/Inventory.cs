@@ -174,8 +174,10 @@ namespace Pilot
             return ReadUpdates(cli);
         }
 
-        internal static string ReadUpdates(string cli) =>
-            ReadCli(cli, "list --upgrade-available --source winget --disable-interactivity --output-locale en-US --details");
+        internal static string UpdateArguments =>
+            "list --upgrade-available --source winget --disable-interactivity --output-locale en-US --details";
+
+        internal static string ReadUpdates(string cli) => ReadCli(cli, UpdateArguments);
 
         internal static bool TrustedWinGet(string cli) =>
             !string.IsNullOrEmpty(cli) && IsDefaultSource(ReadCli(cli, "source export --name winget --disable-interactivity"));

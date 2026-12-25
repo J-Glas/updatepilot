@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -19,6 +20,7 @@ namespace Pilot
             internal int ExitCode, Calls, Inspections, Reinventories, Verifications;
             internal string Arguments;
             internal Action BeforeVerify;
+            internal Action BeforeUpgrade;
 
             internal FakeWinGet(Item selected)
             {
@@ -37,7 +39,7 @@ namespace Pilot
                 return Artifact;
             }
             public int Upgrade(ManualInspection inspection,ManualProfile profile)
-            {Calls++;Arguments=profile.Arguments;return ExitCode;}
+            {Calls++;Arguments=profile.Arguments;BeforeUpgrade?.Invoke();return ExitCode;}
             public IReadOnlyList<Item> Reinventory(){Reinventories++;return Installed;}
         }
 
@@ -152,6 +154,8 @@ namespace Pilot
             Deferred(f=>f.Inspection.SourceTrusted=false,Decision.BlockUntrustedSource);
             Deferred(f=>f.Inspection.SourceUnavailable=true,Decision.BlockUntrustedSource);
             Deferred(f=>f.Artifact=false,Decision.BlockUntrustedSource);
+            Deferred(f=>{var changed=Candidate();changed.Publisher="Other Publisher";f.Inspection.Items=new[]{changed};},
+                Decision.BlockInsufficientInformation);
             Deferred(f=>f.Inspection.Items=new[]{Candidate(scope:"Machine")},Decision.BlockScopeConflict);
             var wordCraft=Candidate(scope:"Machine");
             wordCraft.PackageId="ArtCraft.WordCraft";
@@ -169,6 +173,28 @@ namespace Pilot
             {
                 runner.BeforeVerify=cancel.Cancel;
                 Expect(Execute(item,runner,cancel:cancel.Token).State==UpdateState.Cancelled && runner.Calls==0,"safe cancellation");
+            }
+        }
+
+        static void QueueSerializationAndHandoffCancellation()
+        {
+            var item=Candidate();
+            var fake=new FakeWinGet(item);
+            using(var entered=new ManualResetEventSlim())
+            using(var release=new ManualResetEventSlim())
+            using(var cancel=new CancellationTokenSource())
+            {
+                fake.BeforeUpgrade=()=>{entered.Set();release.Wait(TimeSpan.FromSeconds(10));};
+                var updates=new ManualUpdates(fake,new[]{Profile()});
+                var first=Task.Run(()=>updates.Run(item,_=>true,_=>{},cancel.Token));
+                Expect(entered.Wait(TimeSpan.FromSeconds(10)),"first queue item did not reach handoff");
+                var busy=updates.Run(item,_=>true,_=>{},default);
+                Expect(busy.State==UpdateState.Deferred && busy.Decision==Decision.DeferBusy && fake.Calls==1,
+                    "concurrent queue item was not refused");
+                cancel.Cancel();
+                release.Set();
+                Expect(first.Wait(TimeSpan.FromSeconds(10)) && first.Result.State==UpdateState.Completed &&
+                    first.Result.Verified && fake.Calls==1,"cancellation after handoff hid the installer outcome");
             }
         }
 
@@ -217,6 +243,7 @@ namespace Pilot
             RunningIsDeferred();
             OutcomesAndExactArguments();
             RechecksAndConsent();
+            QueueSerializationAndHandoffCancellation();
             foreach(UpdateState state in Enum.GetValues(typeof(UpdateState)))
             {
                 string en=UpdateText.Label(state,false), de=UpdateText.Label(state,true);

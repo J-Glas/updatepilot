@@ -2,13 +2,39 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.ComTypes;
 using System.Security.Principal;
+using System.Text;
 using System.Windows.Forms;
 
 namespace Pilot.Packaging
 {
     internal sealed class Setup
     {
+        [ComImport, Guid("000214F9-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        private interface IShellLinkW
+        {
+            void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder file, int count, IntPtr data, uint flags);
+            void GetIDList(out IntPtr list);
+            void SetIDList(IntPtr list);
+            void GetDescription([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder name, int count);
+            void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string name);
+            void GetWorkingDirectory([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder dir, int count);
+            void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string dir);
+            void GetArguments([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder args, int count);
+            void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string args);
+            void GetHotkey(out short key);
+            void SetHotkey(short key);
+            void GetShowCmd(out int cmd);
+            void SetShowCmd(int cmd);
+            void GetIconLocation([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder icon, int count, out int index);
+            void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string icon, int index);
+            void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string path, uint reserved);
+            void Resolve(IntPtr hwnd, uint flags);
+            void SetPath([MarshalAs(UnmanagedType.LPWStr)] string path);
+        }
+
         private const string App = "UpdatePilot";
         private readonly string folder, executable, shortcut;
         private static string Text(string en, string de) =>
@@ -47,10 +73,21 @@ namespace Pilot.Packaging
             }
         }
 
-        private static dynamic Link(string path)
+        private static IShellLinkW NewLink() =>
+            (IShellLinkW)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("00021401-0000-0000-C000-000000000046")));
+
+        private static IShellLinkW LoadLink(string path)
         {
-            dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell", true));
-            return shell.CreateShortcut(path);
+            var link = NewLink();
+            ((IPersistFile)link).Load(path, 0);
+            return link;
+        }
+
+        private static string TargetPath(IShellLinkW link)
+        {
+            var path = new StringBuilder(1024);
+            link.GetPath(path, path.Capacity, IntPtr.Zero, 0);
+            return path.ToString();
         }
 
         private void Install()
@@ -71,10 +108,14 @@ namespace Pilot.Packaging
                 using (var output = new FileStream(staging, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                     source.CopyTo(output);
                 Verify(staging);
-                dynamic link = Link(stagedLink);
-                link.TargetPath = executable;
-                link.WorkingDirectory = folder;
-                link.Save();
+                var link = NewLink();
+                try
+                {
+                    link.SetPath(executable);
+                    link.SetWorkingDirectory(folder);
+                    ((IPersistFile)link).Save(stagedLink, true);
+                }
+                finally { Marshal.FinalReleaseComObject(link); }
                 File.Move(staging, executable);
                 try { File.Move(stagedLink, shortcut); }
                 catch
@@ -102,7 +143,9 @@ namespace Pilot.Packaging
             {
                 CheckPath(Path.GetDirectoryName(shortcut));
                 CheckPath(shortcut);
-                removeLink = string.Equals((string)Link(shortcut).TargetPath, executable, StringComparison.OrdinalIgnoreCase);
+                var link = LoadLink(shortcut);
+                try { removeLink = string.Equals(TargetPath(link), executable, StringComparison.OrdinalIgnoreCase); }
+                finally { Marshal.FinalReleaseComObject(link); }
             }
             File.Delete(executable);
             if (removeLink) File.Delete(shortcut);

@@ -18,9 +18,8 @@ namespace Pilot
                         "Nach allen Anrufen in Teams nach Möglichkeit Aktualisieren → Teams aktualisieren und neu starten wählen. Sonst die automatische Aktualisierung im Leerlauf abwarten.");
                     break;
                 case "ANOMALY.OPENCODE.DESKTOP":
-                    instructions=T("Wait for all agent tasks to finish. Save work and exit OpenCode Desktop. To update the desktop package manually, review and run this command in Terminal:",
-                        "Alle Agentenaufgaben abwarten. Arbeit speichern und OpenCode Desktop beenden. Für das manuelle Desktop-Update diesen Befehl im Terminal prüfen und ausführen:")
-                        +"\n\nwinget upgrade --id Anomaly.OpenCode.Desktop --exact --source winget --interactive";
+                    instructions=T("⚠ Desktop installation is blocked. Its installer can terminate active processes.",
+                        "⚠ Desktop-Installation gesperrt. Der Installer kann aktive Prozesse beenden.");
                     break;
                 default:
                     instructions=T("Use the publisher’s update instructions for this installation. Check the version, installation type and scope before you proceed.",

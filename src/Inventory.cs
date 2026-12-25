@@ -31,6 +31,8 @@ namespace Pilot
                 try { ReadRegistry(items, hive, view, failures); }
                 catch (Exception) { failures.Add("Registry"); }
             }
+            try { Providers.DiscoverManagers(items); }
+            catch (Exception) { failures.Add("Managers"); }
             cli = null;
             try { ReadPackages(items, failures, ref cli); }
             catch (Exception) { failures.Add("MSIX"); }
@@ -90,7 +92,7 @@ namespace Pilot
                             };
                             // HKCU shares this key across views. Keep distinct versions and locations.
                             if (!machine && view == RegistryView.Registry32 && items.Any(i =>
-                                i.Id == "User/Registry64/" + key && i.Version == row.Version &&
+                                string.Equals(i.Id, "User/Registry64/" + key, StringComparison.OrdinalIgnoreCase) && i.Version == row.Version &&
                                 i.Name == name && i.Publisher == row.Publisher && i.Kind == row.Kind &&
                                 (i.Path == row.Path || row.Path == ""))) continue;
                             if (row.Kind == "MSI" && row.Path == "") row.Path = MsiLocation(key, machine);
@@ -205,7 +207,18 @@ namespace Pilot
         internal static void ParseDetails(string text, List<Item> items)
         {
             if (text == "") return;
-            var records = Regex.Matches(text.Replace('\r', '\n'),
+            if (text.Length > 4194304 || text.Any(c => char.IsControl(c) && c != '\r' && c != '\n' && c != '\t'))
+                throw new InvalidDataException();
+            var pending = new List<Action>();
+            var claimed = new HashSet<Item>();
+            string normalized = text.Replace("\r\n", "\n").Replace('\r', '\n');
+            var footer = Regex.Match(normalized, @"(?m)^The following packages ");
+            if (footer.Success)
+            {
+                normalized = normalized.Substring(0, footer.Index);
+                if (string.IsNullOrWhiteSpace(normalized)) return;
+            }
+            var records = Regex.Matches(normalized,
                 @"(?m)^\((\d+)/(\d+)\) (.+) \[([^\]\n]+)\]\n([\s\S]*?)(?=^\(\d+/\d+\) |\z)");
             if (records.Count == 0) throw new InvalidDataException();
             int index = 0;
@@ -215,13 +228,21 @@ namespace Pilot
                 if (g[1].Value != (++index).ToString() || g[2].Value != records.Count.ToString())
                     throw new InvalidDataException();
                 string body = g[5].Value;
-                string Field(string label) => Regex.Match(body, "(?m)^" + label + ": (.+)$").Groups[1].Value.Trim();
+                string Field(string label)
+                {
+                    var fields = Regex.Matches(body, "(?m)^" + label + ":(.*)$");
+                    if (fields.Count > 1) throw new InvalidDataException();
+                    return fields.Count == 0 ? "" : fields[0].Groups[1].Value.Trim();
+                }
+                if (string.IsNullOrWhiteSpace(g[4].Value) || g[4].Value.Any(char.IsWhiteSpace) || Regex.Matches(body, @"(?m)^Available Upgrades:").Count != 1 ||
+                    Regex.Matches(body, @"(?m)^[ \t]+\S+ \[[^\n]*\]$").Count != 1) throw new InvalidDataException();
                 string available = Regex.Match(body, @"(?m)^Available Upgrades:\s+winget \[([^\]\n]+)\]$").Groups[1].Value;
                 string version = Field("Version");
                 if (available == "" || version == "" || record.Value.Contains("…")) throw new InvalidDataException();
                 string scope = Field("Installed Scope");
                 string code = Field("Product Code");
                 string family = Field("Package Family Name");
+                if ((code != "" && family != "") || code.Contains("/") || code.Contains("\\")) throw new InvalidDataException();
                 var matches = items.Where(i => i.Version == version && (
                     (family != "" && i.Kind == "MSIX" && string.Equals(i.Id,family,StringComparison.OrdinalIgnoreCase) &&
                         (scope=="" || string.Equals(i.Scope,scope,StringComparison.OrdinalIgnoreCase))) ||
@@ -229,19 +250,25 @@ namespace Pilot
                         i.Id.EndsWith("/" + code, StringComparison.OrdinalIgnoreCase)))).ToList();
                 if (matches.Count == 1 && matches[0].Available == "")
                 {
-                    matches[0].Available = available;
-                    matches[0].PackageId = g[4].Value;
-                    matches[0].WinGetCandidate = true;
+                    var row = matches[0];
+                    if (!claimed.Add(row)) throw new InvalidDataException();
+                    pending.Add(() => {
+                        row.Available = available;
+                        row.PackageId = g[4].Value;
+                        row.WinGetCandidate = true;
+                    });
                     continue;
                 }
                 string kind = Field("Installer Category").ToUpperInvariant();
-                items.Add(new Item {
+                var advisory = new Item {
                     Id = g[4].Value, PackageId = g[4].Value, Name = g[3].Value, Version = version, Available = available,
                     WinGetCandidate = true,
                     Source = "WinGet", Scope = scope == "" ? "Unknown" : scope,
                     Kind = kind == "" ? "Unknown" : kind, Publisher = Field("Publisher"), Path = Field("Installed Location")
-                });
+                };
+                pending.Add(() => items.Add(advisory));
             }
+            foreach (var apply in pending) apply();
         }
     }
 }

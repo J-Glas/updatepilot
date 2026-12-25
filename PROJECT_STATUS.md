@@ -5,6 +5,9 @@
 UpdatePilot currently provides local inventory, advisory update checks, process-protection explanations, optional schedules, packaging, and a fail-closed manual-update path. The production reviewed-profile catalog is empty, so no live package is eligible for installation.
 
 ## Verified evidence
+Issue #3 hardens WinGet detail parsing transactionally, adds provider trust classification and fixed-path Chocolatey/Scoop detection (`Providers.cs`), restricts `ALLUSERS=1` to machine `ArtCraft.WordCraft` MSI profiles, blocks OpenCode Desktop CLI guidance, and maps simulated regressions A–F in `docs/ADR/providers.md`. Windows `build.ps1 -Test` verification, WinGet COM, and SYSTEM inventory remain NOT VERIFIED.
+
+### Issue #1 Windows build and automated tests
 
 The following results were recorded on Windows before this documentation pass. They were not re-run on the Linux documentation host.
 

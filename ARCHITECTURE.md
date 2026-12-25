@@ -6,4 +6,4 @@ Safety takes a fresh WMI snapshot of processes and services. It checks paths, al
 
 Automation reads existing schedules. Its optional daily check runs at 10 AM local time from tomorrow when signed in. MonitorJob shares the same scan. Exit 0 means the check returned without provider warnings. Exit 1 indicates failure, 2 a busy monitor, 3 unsupported input, 4 a local pause marker and 5 a partial scan. No code indicates installation success.
 
-History stores aggregate check counts and a separate local manual result log. Setup embeds one executable. The design has no database, persistent install queue, privileged process or permanent service.
+History stores aggregate check counts and a separate local manual result log. Setup embeds one executable. Policy and queue state persist in a locked local JSON file with recovery and deferral handling. The queue does not automatically dispatch installations: scheduled runs remain monitor-only, and the production profile catalog stays empty.

@@ -29,6 +29,10 @@ PR #12 incorrectly classified an allowed GitHub noreply address as personal. PR 
 
 ## 4. Release gates and owner decisions
 
+### Superseded historical PR-body verdicts
+
+The historical `PUBLIC_RELEASE_VERDICT: GO` lines in the remote PR bodies for #18 and #19 are superseded by this final **NO-GO / BLOCKED** status. They are historical PR text, not current release authorization. Remote PR bodies are intentionally unchanged in this local remediation; correcting them remains an owner action. Every outward-facing publication, merge, release, or visibility change still requires separate explicit owner approval.
+
 1. Full-history secret scan on all reachable refs and the exact integration candidate.
 2. Complete local build/test/package verification and fresh-clone reproduction.
 3. Native Windows or disposable-VM verification remains NOT VERIFIED: setup/removal, task identity, tray, accessibility, live WinGet and real approved updates.

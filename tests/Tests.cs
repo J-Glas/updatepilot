@@ -62,7 +62,7 @@ namespace Pilot
                 win.RefreshTheme(false);
                 if(!SystemParameters.HighContrast && win.Background.ToString()==light)throw new Exception("Dark override");
                 var package=new Item{PackageId="Anomaly.OpenCode.Desktop"};
-                if(!UpdateGuide.Steps(package,true).Contains("--exact"))throw new Exception("Desktop guide");
+                if(!UpdateGuide.Steps(package,true).Contains("gesperrt") || UpdateGuide.Steps(package,false).Contains("winget upgrade"))throw new Exception("Desktop guide");
                 package.PackageId="Other";
                 if(UpdateGuide.Steps(package,false).Contains("winget upgrade"))throw new Exception("Unexpected command");
                 Click(6);

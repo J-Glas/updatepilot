@@ -4,6 +4,8 @@ Phase 1 with partial work on safety, scheduling and packaging. Private alpha acc
 
 Issue #1 implements a confirm-and-recheck manual queue, exact scoped WinGet handoff, post-install verification and local result history. No independently reviewed profiles are shipped, so all production packages remain ineligible for installation.
 
+Issue #3 hardens WinGet detail parsing transactionally, adds provider trust classification and fixed-path Chocolatey/Scoop detection (`Providers.cs`), restricts `ALLUSERS=1` to machine `ArtCraft.WordCraft` MSI profiles, blocks OpenCode Desktop CLI guidance, and maps simulated regressions A–F in `docs/ADR/providers.md`. Windows `build.ps1 -Test` verification, WinGet COM, and SYSTEM inventory remain NOT VERIFIED.
+
 ### Issue #1 Windows build and automated tests
 
 At `fe476c2`, `powershell -NoProfile -File build.ps1 -Test` on Windows PowerShell 5.1 with Visual Studio Build Tools (MSBuild and Roslyn) built all four binaries. `Tests.exe`, `SetupTest.exe`, and the off-screen WPF layout check passed. The manual-update tests use fake WinGet. Real WinGet, live inventory and feeds, and visual/manual UI review are NOT VERIFIED for this change.

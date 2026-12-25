@@ -89,7 +89,9 @@ namespace Pilot
             int install=states.IndexOf(UpdateState.Installing);
             Expect(states.Contains(UpdateState.Downloading) && states.Contains(UpdateState.Verifying) &&
                 install>states.IndexOf(UpdateState.Checking) && states.IndexOf(UpdateState.VerifyingInstallation)>install,"real queue phases");
-            var machine=Profile("Machine",true,silent:false);
+            try{Profile("Machine",true);throw new Exception("ALLUSERS scope leak");}
+            catch(ArgumentException){}
+            var machine=Profile("Machine",true,package:"ArtCraft.WordCraft",silent:false);
             Expect(machine.Arguments.Contains("--scope machine") && machine.Arguments.Contains("--interactive --custom ALLUSERS=1") &&
                 !machine.Arguments.Contains("--silent") && !Profile("Machine").Arguments.Contains("ALLUSERS"),"profile-only scope and switches");
             try{Profile(package:"Example.Editor --all");throw new Exception("Injection accepted");}
@@ -158,6 +160,10 @@ namespace Pilot
             var wordCraftRunner=new FakeWinGet(wordCraft);
             Expect(Execute(wordCraft,wordCraftRunner,profile:Profile("Machine",package:wordCraft.PackageId)).Decision==
                 Decision.BlockScopeConflict && wordCraftRunner.Calls==0,"existing per-package MSI scope protection");
+            wordCraftRunner.ExitCode=1603;
+            var failure=Execute(wordCraft,wordCraftRunner,profile:Profile("Machine",true,wordCraft.PackageId));
+            Expect(failure.Detail==UpdateDetail.MsiFailure && !failure.Verified &&
+                History.UpdateLine(failure).Contains("1603"),"B preserve actual MSI result");
             var unknown=Candidate("Unknown");
             var runner=new FakeWinGet(unknown);
             Expect(Execute(unknown,runner).Detail==UpdateDetail.UnknownVersion && runner.Calls==0,"unknown version");

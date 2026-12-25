@@ -49,7 +49,7 @@ namespace Pilot
                 string.IsNullOrWhiteSpace(installedId) || string.IsNullOrWhiteSpace(targetId) ||
                 (architecture!="x64" && architecture!="x86" && architecture!="arm64") ||
                 processNames==null || processNames.Length==0 || processNames.Any(string.IsNullOrWhiteSpace) ||
-                minimumFreeBytes<=0 || (allUsers && (scope!="Machine" || technology!="MSI")) || verifyArtifact==null)
+                minimumFreeBytes<=0 || (allUsers && (!string.Equals(package,"ArtCraft.WordCraft",StringComparison.OrdinalIgnoreCase) || scope!="Machine" || technology!="MSI")) || verifyArtifact==null)
                 throw new ArgumentException("Invalid reviewed profile");
             Package=package;Target=target;Scope=scope;Technology=technology;Digest=digest;
             Publisher=publisher;InstalledId=installedId;TargetId=targetId;Architecture=architecture;

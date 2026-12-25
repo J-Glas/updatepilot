@@ -4,6 +4,8 @@ Phase 1 with partial work on safety, scheduling and packaging. Private alpha acc
 
 Issue #1 implements a confirm-and-recheck manual queue, exact scoped WinGet handoff, post-install verification and local result history. No independently reviewed profiles are shipped, so all production packages remain ineligible for installation.
 
+Issue #2 adds persistent local queue and per-application policy state (`PolicyQueue.cs`, `PolicyWindow.cs`, `docs/ADR/safe-queue.md`) with single-writer file locking, crash-recovery review state, deferral backoff, and simulated automatic dispatch tests (`QueueTests.cs`). The built-in reviewed profile catalog remains empty, no package has automatic approval, scheduled tasks remain monitor-only, and Windows `build.ps1 -Test` execution remains NOT VERIFIED on this Linux environment.
+
 ### Issue #1 Windows build and automated tests
 
 At `fe476c2`, `powershell -NoProfile -File build.ps1 -Test` on Windows PowerShell 5.1 with Visual Studio Build Tools (MSBuild and Roslyn) built all four binaries. `Tests.exe`, `SetupTest.exe`, and the off-screen WPF layout check passed. The manual-update tests use fake WinGet. Real WinGet, live inventory and feeds, and visual/manual UI review are NOT VERIFIED for this change.

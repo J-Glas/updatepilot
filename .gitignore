@@ -1,18 +1,39 @@
+# Build output
 out/
 bin/
 obj/
-*.user
-*.log
-.vs/
-*.pdb
+artifacts/
+publish/
 
-# Secrets and signing material: never commit
+# Visual Studio and user state
+.vs/
+*.user
+*.userosscache
+*.suo
+*.sln.docstates
+
+# Test and diagnostic output
+TestResults/
+*.log
+logs/
+*.tmp
+*.cache
+
+# Local environment and credentials
 .env
 .env.*
 !.env.example
+credentials*.json
+secrets*.json
+
+# Signing material: never commit
 *.key
 *.pem
 *.pfx
 *.p12
 *.snk
-credentials*.json
+
+# OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini

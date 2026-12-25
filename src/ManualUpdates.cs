@@ -49,7 +49,7 @@ namespace Pilot
                 string.IsNullOrWhiteSpace(installedId) || string.IsNullOrWhiteSpace(targetId) ||
                 (architecture!="x64" && architecture!="x86" && architecture!="arm64") ||
                 processNames==null || processNames.Length==0 || processNames.Any(string.IsNullOrWhiteSpace) ||
-                minimumFreeBytes<=0 || (allUsers && (scope!="Machine" || technology!="MSI")) || verifyArtifact==null)
+                minimumFreeBytes<=0 || (allUsers && (!string.Equals(package,"ArtCraft.WordCraft",StringComparison.OrdinalIgnoreCase) || scope!="Machine" || technology!="MSI")) || verifyArtifact==null)
                 throw new ArgumentException("Invalid reviewed profile");
             Package=package;Target=target;Scope=scope;Technology=technology;Digest=digest;
             Publisher=publisher;InstalledId=installedId;TargetId=targetId;Architecture=architecture;
@@ -102,14 +102,21 @@ namespace Pilot
     internal sealed class ManualUpdates
     {
         readonly IManualWinGet winget;
+        internal static readonly ManualProfile[] DefaultCatalog=Array.Empty<ManualProfile>();
         readonly ManualProfile[] profiles;
+        readonly string storage;
         int active;
-        internal static ManualUpdates Create() => new ManualUpdates(new WindowsManualWinGet(),Array.Empty<ManualProfile>());
-        internal ManualUpdates(IManualWinGet winget,IEnumerable<ManualProfile> profiles)
+        internal static ManualUpdates Create() => new ManualUpdates(new WindowsManualWinGet(),DefaultCatalog,PolicyQueue.Root);
+        internal ManualUpdates(IManualWinGet winget,IEnumerable<ManualProfile> profiles,string storage=null)
         {
             this.winget=winget;
             this.profiles=profiles.ToArray();
+            this.storage=storage;
         }
+
+        internal static ManualProfile ResolveProfile(Item item,IEnumerable<ManualProfile> catalog=null) =>
+            item==null || string.IsNullOrWhiteSpace(item.PackageId)?null:
+            (catalog??DefaultCatalog).FirstOrDefault(p=>Same(p.Package,item.PackageId));
 
         static bool Same(string a,string b) => string.Equals(a,b,StringComparison.OrdinalIgnoreCase);
         static bool Known(string v) => !string.IsNullOrWhiteSpace(v) && !Same(v,"Unknown");
@@ -133,6 +140,34 @@ namespace Pilot
         }
 
         internal ManualResult Run(Item selected,Func<ManualProfile,bool> confirm,Action<UpdateState> progress,CancellationToken cancel)
+        {
+            if(storage==null || ResolveProfile(selected,profiles)==null)return Execute(selected,confirm,progress,cancel);
+            var blocked=new ManualResult{Package=selected.PackageId,OldVersion=selected.Version,TargetVersion=selected.Available,
+                State=UpdateState.Failed,Decision=Decision.BlockPolicy};
+            try
+            {
+                using(var queue=new PolicyQueue(storage))
+                {
+                    var job=queue.Get(selected);
+                    if(!queue.Ready(job,DateTime.UtcNow))return blocked;
+                    queue.Save();
+                    var result=Execute(selected,confirm,state=>{
+                        if(state==UpdateState.Installing)
+                        {
+                            job.State=JobState.Installing;
+                            queue.Save();
+                        }
+                        progress(state);
+                    },cancel);
+                    try{queue.Finish(job,result,DateTime.UtcNow);}
+                    catch(Exception){result.State=UpdateState.Failed;result.Detail=UpdateDetail.NotVerified;}
+                    return result;
+                }
+            }
+            catch(Exception){return blocked;}
+        }
+
+        ManualResult Execute(Item selected,Func<ManualProfile,bool> confirm,Action<UpdateState> progress,CancellationToken cancel)
         {
             var watch=Stopwatch.StartNew();
             var result=new ManualResult{Package=selected.PackageId,OldVersion=selected.Version,TargetVersion=selected.Available};

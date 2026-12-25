@@ -1,24 +1,28 @@
-# UpdatePilot
+# Agent guidance
 
-Global governance applies: ~/.agents/lifecycle/rules/global-rules.md (rendered into this
-harness) and the organization model in lifecycle/organization.json.
+This file contains repository-specific guidance for human and AI contributors.
 
-## Project state (read this first)
+## Read first
 
-- Lifecycle state: .agents/state.json — `elc state show`
-- Product specification: docs/SPEC.json — `elc spec show` (locked once APPROVED)
-- Requirements traceability: .agents/requirements.json — `elc rtm validate`
-- Task ledger: .agents/tasks.json — `elc tasks next` (every task references a requirement)
-- Discovery questionnaire: docs/DISCOVERY-QUESTIONNAIRE.md
-- Baselines: docs/ENGINEERING-BASELINE.md · docs/SECURITY-PRIVACY-BASELINE.md · docs/TESTING-RELEASE-BASELINE.md
-- Decisions: docs/ADR/ (AI Council method: docs/AI-COUNCIL-METHOD.md)
+- [README.md](README.md) — product scope and current alpha limits
+- [CONTRIBUTING.md](CONTRIBUTING.md) — development and PR rules
+- [ARCHITECTURE.md](ARCHITECTURE.md) — component and safety boundaries
+- [KNOWN_ISSUES.md](KNOWN_ISSUES.md) — verified limits
+- [PROJECT_STATUS.md](PROJECT_STATUS.md) — evidence and release blockers
+- [docs/SPEC.json](docs/SPEC.json) — requirements catalog
+- [docs/ADR/](docs/ADR/) — accepted architecture decisions
 
 ## Non-negotiables
 
-- No purchase, subscription, billing change or financial commitment — Category C, enforced
-  by the pre-tool hook; fail closed on unknown financial implications.
-- Implementation starts only after the specification is approved (state machine guard).
-- Evidence statuses are never interchangeable: a build is not runtime, a local commit is
-  not a deployment, a mock is not a live integration.
-- A blocked task blocks only itself and its dependents; continue unrelated work.
-- The owner authorized private pushes to main. Check the lifecycle gates first.
+- Nothing becomes public, merged, or released without explicit maintainer authorization.
+- Do not rewrite shared history or force-push.
+- Do not change app or safety behavior unless the task explicitly authorizes it.
+- A build is not runtime evidence; a mock is not a live integration; a local commit is not a deployment.
+- Use fake WinGet during development. Live installation requires a disposable Windows VM and authorization.
+- Keep ambiguous package identities, scopes, versions, and installer variants blocked.
+- Use fictional fixtures only; never commit real machine records, credentials, private paths, or personal data.
+- A blocked task blocks only itself and its dependents; continue unrelated work and document the blocker.
+
+## Verification
+
+Run `pwsh -NoProfile -File build.ps1 -Test` on Windows. For documentation-only changes, also run `git diff --check`, parse changed JSON, and verify relative links and referenced paths. Report skipped Windows checks explicitly.

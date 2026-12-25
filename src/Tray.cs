@@ -15,10 +15,17 @@ namespace Pilot
             !DateTime.TryParseExact(value,"O",CultureInfo.InvariantCulture,DateTimeStyles.RoundtripKind,out var until)
             || until.Kind!=DateTimeKind.Utc || now<until;
 
+        static void CheckPath(string path)
+        {
+            if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)throw new IOException();
+        }
+
         internal static bool Current()
         {
             try
             {
+                CheckPath(Folder);
+                CheckPath(Marker);
                 if(new FileInfo(Marker).Length>64)return true;
                 return Active(File.ReadAllText(Marker),DateTime.UtcNow);
             }
@@ -30,19 +37,28 @@ namespace Pilot
         internal static void Set(DateTime? until)
         {
             Directory.CreateDirectory(Folder);
-            if((File.GetAttributes(Folder)&FileAttributes.ReparsePoint)!=0)throw new IOException();
+            CheckPath(Folder);
+            if(File.Exists(Marker))CheckPath(Marker);
             if(!until.HasValue){File.Delete(Marker);return;}
             string temp=Path.Combine(Folder,Guid.NewGuid().ToString("N"));
-            using(var file=new StreamWriter(new FileStream(temp,FileMode.CreateNew,FileAccess.Write)))
-                file.Write(until.Value.ToString("O",CultureInfo.InvariantCulture));
-            if(File.Exists(Marker))File.Replace(temp,Marker,null);
-            else File.Move(temp,Marker);
+            try
+            {
+                using(var file=new StreamWriter(new FileStream(temp,FileMode.CreateNew,FileAccess.Write)))
+                    file.Write(until.Value.ToString("O",CultureInfo.InvariantCulture));
+                if(File.Exists(Marker))File.Replace(temp,Marker,null);
+                else File.Move(temp,Marker);
+            }
+            finally
+            {
+                if(File.Exists(temp))File.Delete(temp);
+            }
         }
     }
 
     internal sealed class Tray : IDisposable
     {
         [DllImport("user32.dll")]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         static extern bool DestroyIcon(IntPtr icon);
         readonly Forms.NotifyIcon icon=new Forms.NotifyIcon();
         readonly Forms.ContextMenuStrip menu=new Forms.ContextMenuStrip();

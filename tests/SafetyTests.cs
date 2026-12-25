@@ -15,7 +15,7 @@ namespace Pilot
         public static void Run()
         {
             RestartSignals();
-            var shell = new Item { Name = "PowerShell 7-x64", Version = "7.5.5", Kind = "MSI", Scope = "Machine" };
+            var shell = new Item { Name = "PowerShell 7-x64", Version = "7.5.5", Kind = "MSI", Scope = "machine" };
             var msix = new Item { Id = "Microsoft.PowerShell_8wekyb3d8bbwe", Version = "7.7.1", Kind = "MSIX", Scope = "User" };
             var all = new Item { Id = "ArtCraft.WordCraft", Scope = "Machine" };
             var user = new Item { Name = "WordCraft", Scope = "User", Version = "1" };

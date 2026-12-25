@@ -45,4 +45,3 @@ Measured on `main@9de2856` before integration:
 - Largest tracked file: `src/Desktop.cs`, **22,350 bytes**.
 - Largest reachable historical blob: `src/Desktop.cs`, **29,335 bytes**.
 - No large binary fixture, screenshot, or generated build output was tracked.
-

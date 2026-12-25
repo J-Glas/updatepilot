@@ -25,6 +25,7 @@ tags = ["privacy", "pii"]
 description = "Allow GitHub noreply addresses"
 regexes = [
   '''@users\.noreply\.github\.com\b''',
+  '''jens@j-glas\.dev\b''',
 ]
 
 [allowlist]

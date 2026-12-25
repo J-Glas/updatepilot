@@ -284,6 +284,7 @@ namespace Pilot
             howToUpdate=ActionButton(guidePanel,T("How to update","Update-Anleitung"),Guide);
             ActionButton(tools,German?"English":"Deutsch",()=>{German=!German;preferences.German=German;Render();});
             ActionButton(tools,T("History","Verlauf"),()=>History.Open(this));
+            ActionButton(tools,T("Queue and policy","Warteschlange und Regeln"),()=>PolicyWindow.Open(this,grid.SelectedItem as Item));
             ActionButton(tools,T("More sources","Weitere Quellen"),async ()=>{
                 if(MessageBox.Show(this,T("Check WinGet, GitHub CLI, PowerShell and Node.js online? No local inventory is sent to GitHub or Node.js.",
                     "WinGet, GitHub CLI, PowerShell und Node.js online prüfen? GitHub und Node.js erhalten keine lokale Softwareliste."),

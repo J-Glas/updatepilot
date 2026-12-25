@@ -22,6 +22,7 @@ namespace Pilot
                 SafetyTests.Run();
                 ReviewTests.Run();
                 HistoryTests.Run();
+                QueueTests.Run();
                 VendorMetadataTests.Run();
                 InventoryTests.Run();
                 ManualUpdateTests.Run();

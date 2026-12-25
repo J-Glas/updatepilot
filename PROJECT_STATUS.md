@@ -7,6 +7,8 @@ UpdatePilot currently provides local inventory, advisory update checks, process-
 ## Verified evidence
 Issue #3 hardens WinGet detail parsing transactionally, adds provider trust classification and fixed-path Chocolatey/Scoop detection (`Providers.cs`), restricts `ALLUSERS=1` to machine `ArtCraft.WordCraft` MSI profiles, blocks OpenCode Desktop CLI guidance, and maps simulated regressions A–F in `docs/ADR/providers.md`. Windows `build.ps1 -Test` verification, WinGet COM, and SYSTEM inventory remain NOT VERIFIED.
 
+Issue #2 adds persistent local queue and per-application policy state (`PolicyQueue.cs`, `PolicyWindow.cs`, `docs/ADR/safe-queue.md`) with single-writer file locking, crash-recovery review state, deferral backoff, and simulated automatic dispatch tests (`QueueTests.cs`). The built-in reviewed profile catalog remains empty, no package has automatic approval, scheduled tasks remain monitor-only, and Windows `build.ps1 -Test` execution remains NOT VERIFIED on this Linux environment.
+
 ### Issue #1 Windows build and automated tests
 
 The following results were recorded on Windows before this documentation pass. They were not re-run on the Linux documentation host.

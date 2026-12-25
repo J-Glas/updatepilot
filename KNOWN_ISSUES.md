@@ -1,3 +1,7 @@
+## #3 · Reject ambiguous provider results and protect installation scope
+
+WinGet COM and full SYSTEM inventory remain NOT VERIFIED. No WordCraft production profile or verified rollback exists. Manager detection does not prove ownership of other packages.
+
 ## #2 · Persist queue state and application policies
 
 Automatic dispatch has simulated evidence only. No package has automatic approval. Scheduled scans record decisions only. Live dependency, idle and active-hours probes and notification actions remain open.

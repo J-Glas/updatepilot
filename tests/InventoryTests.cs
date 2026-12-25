@@ -55,6 +55,35 @@ Available Upgrades:
                 catch (InvalidDataException) { continue; }
                 throw new Exception("Unsupported metadata was accepted.");
             }
+            var local=new Item{Source="Registry",Id="User/Registry64/Example",Scope="user",Version="1.0"};
+            string first=fixture.Replace("Machine","User").Replace("\r\n","\n");
+            foreach(string malformed in new[]{
+                first.Replace("Version:","Version: 0\nVersion:"),
+                first.Replace("Product Code:","Product Code: Other\nProduct Code:"),
+                first+"  other [3.0]\n",
+                first.Replace("1/1","1/2")+first.Replace("1/1","2/2").Replace("winget","other"),
+                first.Replace("1/1","1/2")+first.Replace("1/1","2/2")})
+            {
+                var registrations=new List<Item>{local};
+                try{Inventory.ParseDetails(malformed,registrations);throw new Exception("Ambiguous scan accepted");}
+                catch(InvalidDataException){}
+                if(local.WinGetCandidate || local.HasUpdate || registrations.Count!=1)throw new Exception("Partial scan escaped");
+            }
+            var system=new Item{Source="Registry",Id="Machine/Registry64/Example",Scope="Machine",Version="1.0"};
+            Inventory.ParseDetails(first,new List<Item>{local,system});
+            if(!local.WinGetCandidate || system.WinGetCandidate || ReviewedPackages.Resolve(local)!=null)
+                throw new Exception("D scope isolation");
+            string folder=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"))).FullName;
+            try
+            {
+                var managers=new List<Item>();
+                Providers.Detect(managers,folder,"shim.cmd","Test","User");
+                if(managers.Count!=0)throw new Exception("Missing manager");
+                File.WriteAllText(Path.Combine(folder,"shim.cmd"),"");
+                Providers.Detect(managers,folder,"shim.cmd","Test","User");
+                if(managers.Count!=1 || managers[0].WinGetCandidate || managers[0].HasUpdate)throw new Exception("Manager trust");
+            }
+            finally{Directory.Delete(folder,true);}
             try { Inventory.Portable(@"\\invalid\share"); }
             catch (InvalidDataException) { return; }
             throw new Exception("Network folder accepted.");

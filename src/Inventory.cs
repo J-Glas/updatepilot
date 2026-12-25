@@ -225,7 +225,7 @@ namespace Pilot
                     if (fields.Count > 1) throw new InvalidDataException();
                     return fields.Count == 0 ? "" : fields[0].Groups[1].Value.Trim();
                 }
-                if (!ManualProfile.SafeToken(g[4].Value) || Regex.Matches(body, @"(?m)^Available Upgrades:").Count != 1 ||
+                if (string.IsNullOrWhiteSpace(g[4].Value) || g[4].Value.Any(char.IsWhiteSpace) || Regex.Matches(body, @"(?m)^Available Upgrades:").Count != 1 ||
                     Regex.Matches(body, @"(?m)^[ \t]+\S+ \[[^\n]*\]$").Count != 1) throw new InvalidDataException();
                 string available = Regex.Match(body, @"(?m)^Available Upgrades:\s+winget \[([^\]\n]+)\]$").Groups[1].Value;
                 string version = Field("Version");

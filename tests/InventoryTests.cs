@@ -74,6 +74,10 @@ Available Upgrades:
             Inventory.ParseDetails(first, new List<Item> { local, system });
             if (!local.WinGetCandidate || system.WinGetCandidate)
                 throw new Exception("D scope isolation");
+            var commaRows = new List<Item>();
+            Inventory.ParseDetails(fixture.Replace("Example.Tool", "IDMComputerSolutions,Inc.UltraEdit"), commaRows);
+            if (commaRows.Count != 1 || commaRows[0].PackageId != "IDMComputerSolutions,Inc.UltraEdit")
+                throw new Exception("Valid comma WinGet ID rejected");
             string folder = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"))).FullName;
             try
             {

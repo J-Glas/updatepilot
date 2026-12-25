@@ -209,7 +209,14 @@ namespace Pilot
                 throw new InvalidDataException();
             var pending = new List<Action>();
             var claimed = new HashSet<Item>();
-            var records = Regex.Matches(text.Replace("\r\n", "\n").Replace('\r', '\n'),
+            string normalized = text.Replace("\r\n", "\n").Replace('\r', '\n');
+            var footer = Regex.Match(normalized, @"(?m)^The following packages ");
+            if (footer.Success)
+            {
+                normalized = normalized.Substring(0, footer.Index);
+                if (string.IsNullOrWhiteSpace(normalized)) return;
+            }
+            var records = Regex.Matches(normalized,
                 @"(?m)^\((\d+)/(\d+)\) (.+) \[([^\]\n]+)\]\n([\s\S]*?)(?=^\(\d+/\d+\) |\z)");
             if (records.Count == 0) throw new InvalidDataException();
             int index = 0;

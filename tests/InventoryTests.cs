@@ -78,6 +78,10 @@ Available Upgrades:
             Inventory.ParseDetails(fixture.Replace("Example.Tool", "IDMComputerSolutions,Inc.UltraEdit"), commaRows);
             if (commaRows.Count != 1 || commaRows[0].PackageId != "IDMComputerSolutions,Inc.UltraEdit")
                 throw new Exception("Valid comma WinGet ID rejected");
+            var withExplicit = new List<Item>();
+            Inventory.ParseDetails(fixture + "\nThe following packages have an upgrade available, but require explicit targeting for upgrade:\n  Explicit App [Explicit.App]\n  winget [9.0]\n", withExplicit);
+            if (withExplicit.Count != 1 || withExplicit[0].PackageId != "Example.Tool")
+                throw new Exception("Explicit-only footer broke ordinary upgrades");
             string folder = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"))).FullName;
             try
             {

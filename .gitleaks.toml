@@ -1,0 +1,28 @@
+title = "UpdatePilot gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "local-windows-user-path"
+description = "Absolute Windows user profile path"
+regex = '''[A-Za-z]:\\Users\\[^\\\s"'`<>|]+'''
+tags = ["privacy", "path"]
+
+[[rules]]
+id = "local-unix-home-path"
+description = "Absolute Unix home directory path"
+regex = '''/(?:home|Users)/[A-Za-z0-9._-]+'''
+tags = ["privacy", "path"]
+
+[[rules]]
+id = "non-noreply-email"
+description = "Non-noreply e-mail address"
+regex = '''[A-Za-z0-9._%+-]+@(?!users\.noreply\.github\.com\b)[A-Za-z0-9.-]+\.[A-Za-z]{2,}'''
+tags = ["privacy", "pii"]
+
+[allowlist]
+description = "Allow documentation examples and placeholder domains"
+regexes = [
+  '''@(?:example\.(?:com|org|net)|localhost)\b''',
+]

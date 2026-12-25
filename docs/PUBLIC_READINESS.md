@@ -1,13 +1,13 @@
 # Public-readiness checklist
 
-Status: authorized for publishing by owner order ORD-20261221-101 (2026-12-21). This repository is now public.
+Status: **PRIVATE — BLOCKED for public release** until owner review and explicit GO (see Issue #14 security & privacy audit).
 
-Before and after publishing:
+Before flipping visibility:
 
-- [x] Full-history secret scan on a local clone (regex scan over `git log -p --all` + all blobs; no gitleaks/trufflehog available) — PASS, no secrets found.
-- [x] Review all issues, pull requests and comments: flipping visibility exposes them all. Owner authorized visibility flip on 2026-12-21.
-- [x] Remove or redact internal process files from the export: `.agents/` content reviewed — no secrets found; `AGENTS.md`, `HANDOFF.md`, `PROJECT_STATUS.md`, `docs/AI-COUNCIL-METHOD.md`, `DISCOVERY-QUESTIONNAIRE.md` reviewed — no secrets found; kept for public transparency.
-- [x] Check `SECURITY.md` / `PRIVACY.md` / `CONTRIBUTING.md` for private contact addresses — PASS, no private contact addresses.
-- [x] Check commit author e-mail addresses that would become public — 8 commits by `jens@users.noreply.github.com` in history (business contact per owner); remaining commits use `J-Glas@users.noreply.github.com`.
-- [x] Re-verify `THIRD_PARTY_NOTICES.md` before distributing builds — PASS, accurate.
-- [x] Enable GitHub secret scanning and push protection after publishing.
+- [x] Full-history secret scan across all `refs/heads/*` commits and blobs — PASS, no secrets, keys, tokens, private IPs or local user paths found.
+- [ ] Purge or isolate pre-rewrite PR ref `refs/pull/5/head` — **BLOCKED**: `refs/heads/*` (30 commits) now uses `@users.noreply.github.com`, but GitHub's immutable `refs/pull/5/head` still exposes 8 pre-rewrite commits with a non-noreply domain e-mail in author and committer metadata. Owner decision required (GitHub Support purge, fresh public repository from rewritten `main`, or explicit acceptance).
+- [x] Review all issues, pull requests and comments — scanned via GitHub GraphQL; no secrets, e-mail addresses, local paths or private IPs in issue/PR text or comments. Flipping visibility still exposes all issues and PRs publicly.
+- [x] Review internal process files (`.agents/`, `AGENTS.md`, `HANDOFF.md`, `PROJECT_STATUS.md`, `docs/`) — no secrets found; owner decision whether to keep or strip internal governance references (`~/.agents/...`) before publishing.
+- [x] Check `SECURITY.md` / `PRIVACY.md` / `CONTRIBUTING.md` for accuracy and private contact addresses — PASS.
+- [x] Re-verify `LICENSE` and `THIRD_PARTY_NOTICES.md` — PASS, accurate (MIT, zero NuGet/third-party binaries bundled).
+- [ ] Enable GitHub secret scanning and push protection if/when published.

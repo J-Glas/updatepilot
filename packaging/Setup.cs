@@ -56,12 +56,15 @@ namespace Pilot.Packaging
         private void Install()
         {
             string programs = Path.GetDirectoryName(folder);
+            string menu = Path.GetDirectoryName(shortcut);
             Directory.CreateDirectory(programs);
             CheckPath(programs);
             Directory.CreateDirectory(folder);
             CheckPath(folder);
+            Directory.CreateDirectory(menu);
+            CheckPath(menu);
             string staging = Path.Combine(folder, Guid.NewGuid().ToString("N") + ".tmp");
-            string stagedLink = Path.Combine(Path.GetDirectoryName(shortcut), Guid.NewGuid().ToString("N") + ".lnk");
+            string stagedLink = Path.Combine(menu, Guid.NewGuid().ToString("N") + ".lnk");
             try
             {
                 using (var source = Payload())
@@ -97,6 +100,7 @@ namespace Pilot.Packaging
             bool removeLink = false;
             if (File.Exists(shortcut))
             {
+                CheckPath(Path.GetDirectoryName(shortcut));
                 CheckPath(shortcut);
                 removeLink = string.Equals((string)Link(shortcut).TargetPath, executable, StringComparison.OrdinalIgnoreCase);
             }

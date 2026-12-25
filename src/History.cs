@@ -125,6 +125,7 @@ namespace Pilot
         {
             try
             {
+                CheckLog(Log,false);
                 string[] rows=Array.Empty<string>();
                 if(File.Exists(Log)){
                     if(new FileInfo(Log).Length>70000)throw new IOException();
@@ -154,6 +155,7 @@ namespace Pilot
                 Add(T("Clear history","Verlauf löschen"),()=>{
                     if(MessageBox.Show(window,T("Delete all check records?","Alle Prüfungen löschen?"),window.Title,
                         MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes){
+                        CheckLog(Log,false);
                         File.Delete(Log);window.Close();
                     }
                 });

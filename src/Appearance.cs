@@ -43,6 +43,7 @@ namespace Pilot
             choice==Theme.System?windowsDark:choice==Theme.Dark;
 
         [DllImport("dwmapi.dll")]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         static extern int DwmSetWindowAttribute(IntPtr hwnd,int attribute,ref int value,int size);
 
         internal static void Caption(IntPtr hwnd,bool dark)

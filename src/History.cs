@@ -11,7 +11,7 @@ namespace Pilot
 {
     internal static class History
     {
-        static readonly string Folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"UpdatePilot");
+        static readonly string Folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Updatenheimer");
         static readonly string Log=Path.Combine(Folder,"checks.tsv");
         static readonly string Updates=Path.Combine(Folder,"updates.tsv");
         static string T(string en,string de)=>Desktop.German?de:en;
@@ -175,7 +175,7 @@ namespace Pilot
                     bar.Children.Add(button);
                 }
                 Add(T("Export counts","Zahlen exportieren"),()=>{
-                    var picker=new SaveFileDialog{FileName="UpdatePilot.txt",Filter="Text|*.txt"};
+                    var picker=new SaveFileDialog{FileName="Updatenheimer.txt",Filter="Text|*.txt"};
                     if(picker.ShowDialog(window)==true)File.WriteAllLines(picker.FileName,rows);
                 });
                 Add(T("Clear history","Verlauf löschen"),()=>{

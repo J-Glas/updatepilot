@@ -1,7 +1,7 @@
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 & ./build.ps1 -Test
-$files = 'out/preview3/UpdatePilot.exe','out/preview3/UpdatePilotSetup.exe','out/preview3/SHA256SUMS.txt','README.md','PRIVACY.md','KNOWN_ISSUES.md','CHANGELOG.md','THIRD_PARTY_NOTICES.md'
+$files = 'out/preview3/Updatenheimer.exe','out/preview3/UpdatenheimerSetup.exe','out/preview3/SHA256SUMS.txt','README.md','PRIVACY.md','KNOWN_ISSUES.md','CHANGELOG.md','THIRD_PARTY_NOTICES.md'
 $components=foreach($file in $files[0..1]){
     $assembly=[Reflection.Assembly]::Load([IO.File]::ReadAllBytes((Resolve-Path $file)))
     [ordered]@{
@@ -22,7 +22,7 @@ $licenseReport=foreach($file in $licenseFiles){
 }
 $licenseReport|Set-Content out/preview3/license-report.txt
 $files=$files+'out/preview3/sbom.json','out/preview3/dependencies.txt','out/preview3/license-report.txt'
-$zip='out/preview3/UpdatePilot-0.1.0-preview.3-win-x64.zip'
+$zip='out/preview3/Updatenheimer-0.1.0-preview.3-win-x64.zip'
 Compress-Archive -LiteralPath $files -DestinationPath $zip -Force
 $hash=(Get-FileHash $zip).Hash
 "$hash  $([IO.Path]::GetFileName($zip))"|Set-Content "$zip.sha256"

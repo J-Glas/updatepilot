@@ -16,7 +16,7 @@ namespace Pilot
             return service;
         }
 
-        static string TaskName => "UpdatePilot-Check-"+WindowsIdentity.GetCurrent().User.Value;
+        static string TaskName => "Updatenheimer-Check-"+WindowsIdentity.GetCurrent().User.Value;
         static string Binary => Process.GetCurrentProcess().MainModule.FileName;
         internal static bool OwnAction(string path,string arguments,string expected) =>
             string.Equals(path,expected,StringComparison.OrdinalIgnoreCase) && arguments=="--scheduled";

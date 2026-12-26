@@ -57,7 +57,7 @@ namespace Pilot
             using(var handler=new HttpClientHandler{SslProtocols=System.Security.Authentication.SslProtocols.Tls12,AllowAutoRedirect=false,UseCookies=false,UseDefaultCredentials=false})
             using(var http=new HttpClient(handler){Timeout=TimeSpan.FromSeconds(12),MaxResponseContentBufferSize=1048576})
             {
-                http.DefaultRequestHeaders.UserAgent.ParseAdd("UpdatePilot/0.1");
+                http.DefaultRequestHeaders.UserAgent.ParseAdd("Updatenheimer/0.1");
                 string Read(string url)
                 {
                     using(var response=http.GetAsync(url).GetAwaiter().GetResult())

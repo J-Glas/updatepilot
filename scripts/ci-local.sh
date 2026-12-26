@@ -2,8 +2,8 @@
 set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-ci=${UPDATEPILOT_CI_ROOT:-"$HOME/.local/share/updatepilot-ci"}
-evidence=${UPDATEPILOT_CI_EVIDENCE:-"$ci/evidence/local-$(git -C "$root" rev-parse --short HEAD)"}
+ci=${UPDATENHEIMER_CI_ROOT:-"$HOME/.local/share/updatenheimer-ci"}
+evidence=${UPDATENHEIMER_CI_EVIDENCE:-"$ci/evidence/local-$(git -C "$root" rev-parse --short HEAD)"}
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$evidence"
@@ -29,9 +29,9 @@ exec /opt/wine-cachyos/bin/wine "\$(/opt/wine-cachyos/bin/winepath -w "\$path")"
 EOF
 chmod +x "$tmp/csc" "$tmp/wine-run"
 
-export UPDATEPILOT_CSC="$tmp/csc"
-export UPDATEPILOT_WPF="$ci/nuget/net48/build/.NETFramework/v4.8"
-export UPDATEPILOT_TEST_RUNNER="$tmp/wine-run"
+export UPDATENHEIMER_CSC="$tmp/csc"
+export UPDATENHEIMER_WPF="$ci/nuget/net48/build/.NETFramework/v4.8"
+export UPDATENHEIMER_TEST_RUNNER="$tmp/wine-run"
 
 "$ci/powershell/pwsh" -NoProfile -File "$root/build.ps1" -Test 2>&1 | tee "$evidence/windows-tests.log"
 "$ci/powershell/pwsh" -NoProfile -File "$root/package.ps1" 2>&1 | tee "$evidence/windows-package.log"
@@ -42,6 +42,6 @@ export UPDATEPILOT_TEST_RUNNER="$tmp/wine-run"
   cd "$root/out/preview3"
   sha256sum -c SHA256SUMS.txt
   sha256sum -c artifact-sha256.txt
-  sha256sum -c UpdatePilot-0.1.0-preview.3-win-x64.zip.sha256
+  sha256sum -c Updatenheimer-0.1.0-preview.3-win-x64.zip.sha256
 ) >"$evidence/checksums.log" 2>&1
 printf 'build_tests=PASS\npackage=PASS\ngitleaks_git=PASS\ngitleaks_dir=PASS\nactionlint=PASS\nchecksums=PASS\n' | tee "$evidence/RESULT.txt"

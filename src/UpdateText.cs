@@ -53,12 +53,12 @@ namespace Pilot
                 case Decision.DeferLowDiskSpace:return T(de,"There is not enough verified free space for this package.","Für dieses Paket ist nicht genügend freier Speicherplatz bestätigt.");
                 case Decision.RequireConfirmation:return T(de,"Review and confirm this particular update.","Dieses einzelne Update prüfen und bestätigen.");
                 case Decision.RequireMaintenance:return T(de,"This app requires approved maintenance to protect its workloads.","Diese App benötigt genehmigte Wartung zum Schutz ihrer Aufgaben.");
-                case Decision.BlockUntrustedSource:return T(de,"The WinGet source or installer verification failed. Do not install this package from UpdatePilot.","WinGet-Quelle oder Installerprüfung fehlgeschlagen. Dieses Paket nicht mit UpdatePilot installieren.");
+                case Decision.BlockUntrustedSource:return T(de,"The WinGet source or installer verification failed. Do not install this package from Updatenheimer.","WinGet-Quelle oder Installerprüfung fehlgeschlagen. Dieses Paket nicht mit Updatenheimer installieren.");
                 case Decision.BlockUnknownInstaller:return T(de,"No independently reviewed installer profile matches this package and target version.","Kein unabhängig geprüftes Installerprofil passt zu diesem Paket und dieser Zielversion.");
                 case Decision.BlockScopeConflict:return T(de,"The installation scope is unknown, ambiguous or does not match the reviewed profile.","Der Installationsbereich ist unbekannt, mehrdeutig oder passt nicht zum geprüften Profil.");
                 case Decision.BlockVersionConflict:return T(de,"The available or installed version changed. Check for updates again.","Verfügbare oder installierte Version hat sich geändert. Erneut nach Updates suchen.");
                 case Decision.BlockPolicy:return T(de,"Local policy, pause settings or an elevated session does not allow this update.","Lokale Richtlinie, Pauseneinstellungen oder eine Sitzung mit erhöhten Rechten erlauben dieses Update nicht.");
-                case Decision.BlockInsufficientInformation:return T(de,"UpdatePilot could not verify system, network or package information. Check again before installing.","UpdatePilot konnte System-, Netzwerk- oder Paketdaten nicht bestätigen. Vor der Installation erneut prüfen.");
+                case Decision.BlockInsufficientInformation:return T(de,"Updatenheimer could not verify system, network or package information. Check again before installing.","Updatenheimer konnte System-, Netzwerk- oder Paketdaten nicht bestätigen. Vor der Installation erneut prüfen.");
                 default:throw new ArgumentOutOfRangeException(nameof(decision));
             }
         }

@@ -1,6 +1,10 @@
-# UpdatePilot
+# Updatenheimer
 
-UpdatePilot is a Windows 11 x64 update monitor with a fail-closed manual-update path. It inventories local registrations, shows advisory WinGet candidates, explains protection decisions, and can hand off only an independently reviewed package profile to WinGet.
+Updatenheimer — open-source app updater for Windows. Nothing installs without your approval.
+
+Formerly UpdatePilot.
+
+Updatenheimer is a Windows 11 x64 update monitor with a fail-closed manual-update path. It inventories local registrations, shows advisory WinGet candidates, explains protection decisions, and can hand off only an independently reviewed package profile to WinGet.
 
 > **Private alpha — acceptance is blocked.** The reviewed-profile catalog is empty, so no production package is currently eligible for installation. The setup is unsigned. Build and mock-test evidence is not live runtime evidence. See [project status](PROJECT_STATUS.md) and [known issues](KNOWN_ISSUES.md).
 
@@ -27,12 +31,14 @@ The build uses the locally installed Roslyn compiler and .NET Framework referenc
 From a fresh clone:
 
 ```powershell
-git clone https://github.com/J-Glas/updatepilot.git
-cd updatepilot
+git clone https://github.com/J-Glas/updatenheimer.git
+cd updatenheimer
 pwsh -NoProfile -File build.ps1 -Test
 ```
 
-The command builds `UpdatePilot.exe`, `UpdatePilotSetup.exe`, `Tests.exe`, and `SetupTest.exe` under `out/preview3/`, runs the offline tests, and writes `SHA256SUMS.txt`.
+The command builds `Updatenheimer.exe`, `UpdatenheimerSetup.exe`, `Tests.exe`, and `SetupTest.exe` under `out/preview3/`, runs the offline tests, and writes `SHA256SUMS.txt`.
+
+Build overrides are named `UPDATENHEIMER_CSC`, `UPDATENHEIMER_WPF`, and `UPDATENHEIMER_TEST_RUNNER`. The local CI script also uses `UPDATENHEIMER_CI_ROOT` and `UPDATENHEIMER_CI_EVIDENCE`. This is a breaking rename for build environments: previous product-prefixed variable names are not read as fallbacks. Open a fresh shell after changing them.
 
 The default suite uses fake WinGet and isolated temporary files. It does not query live WinGet, install third-party software, create a real Start menu entry, or change scheduled tasks. Optional live harnesses are documented in [TESTING.md](TESTING.md) and are not a substitute for disposable-VM verification.
 
@@ -41,7 +47,7 @@ The default suite uses fake WinGet and isolated temporary files. It does not que
 Run as a standard user:
 
 ```powershell
-.\out\preview3\UpdatePilot.exe
+.\out\preview3\Updatenheimer.exe
 ```
 
 The portable copy needs no setup. Close any running preview before starting another version.
@@ -51,10 +57,23 @@ The portable copy needs no setup. Close any running preview before starting anot
 For a Start menu shortcut, run:
 
 ```powershell
-.\out\preview3\UpdatePilotSetup.exe
+.\out\preview3\UpdatenheimerSetup.exe
 ```
 
 Keep the matching setup file. Before removal, remove the optional daily check from the app. Run the same setup again to remove the matching application. Setup rejects changed files and elevated sessions. The setup is unsigned and has not passed VM installation or commercial review.
+
+The setup manages only `%LOCALAPPDATA%\Programs\Updatenheimer` and its own Start menu shortcut. A previous side-by-side installation and shortcut are left untouched.
+
+## Upgrade from a previous build
+
+This rename does not migrate data, settings, installations or scheduled tasks automatically. That keeps the change rename-only and avoids adding new behavior to the fail-closed update path.
+
+1. Close the previous version and use its **Schedules** page to remove its daily check before uninstalling or moving its executable.
+2. Export settings from the previous version with **Settings > Export**, then import the `.upsettings` file in Updatenheimer.
+3. If you want to keep local history, follow the manual copy procedure in [docs/MIGRATION.md](docs/MIGRATION.md) before first launching Updatenheimer.
+4. Create a new daily check in Updatenheimer only after the previous task has been removed.
+
+Updatenheimer uses `%LOCALAPPDATA%\Updatenheimer` and `HKCU\Software\Updatenheimer`. Previous data and settings remain in place; see [PRIVACY.md](PRIVACY.md) and [docs/MIGRATION.md](docs/MIGRATION.md). The GitHub repository URL above requires the owner-controlled repository rename described in issue #26.
 
 ## Basic use
 
@@ -72,7 +91,7 @@ For a candidate, open **How to update** and read the protection reason first. Th
 
 ## Data, privacy, and security
 
-UpdatePilot has no account or analytics. Registry, package, and process observations stay in memory; aggregate check history and manual-update results are stored locally under `%LOCALAPPDATA%\UpdatePilot\`. Online checks contact WinGet and, only when requested, fixed public metadata endpoints. See [PRIVACY.md](PRIVACY.md) for the complete data-flow summary.
+Updatenheimer has no account or analytics. Registry, package, and process observations stay in memory; aggregate check history and manual-update results are stored locally under `%LOCALAPPDATA%\Updatenheimer\`. Online checks contact WinGet and, only when requested, fixed public metadata endpoints. See [PRIVACY.md](PRIVACY.md) for the complete data-flow summary.
 
 Treat inventory and installer output as untrusted. Do not run elevated. A reviewed package still requires exact identity, scope, version, publisher, and artifact verification immediately before handoff. See [SECURITY.md](SECURITY.md) for the threat model.
 

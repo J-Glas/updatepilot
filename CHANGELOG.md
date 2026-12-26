@@ -1,5 +1,7 @@
 # Unreleased
 
+Rename the product to Updatenheimer across documentation, UI, assembly/executable/setup/archive names, local data and registry identities, scheduled-task identity, user agent and build environment variables. This is rename-only: update and fail-closed behavior are unchanged. Previous data, settings, side-by-side installations and tasks are left untouched; [docs/MIGRATION.md](docs/MIGRATION.md) documents manual cutover. Build environment variable changes are a documented breaking change with no legacy fallback.
+
 Refresh public-facing documentation, contributor guidance, issue and PR templates, licensing notes, and repository hygiene. Remove stale internal lifecycle and agent-operations files. No app or safety behavior changes.
 
 Correct the publication e-mail audit: `jens@j-glas.dev` and GitHub noreply addresses are allowed; only the owner-designated denied address blocks. The scan found no denied address and no history rewrite is required.

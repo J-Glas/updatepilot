@@ -36,7 +36,7 @@ namespace Pilot
             Expect(History.ParseUpdate(line.Replace("\tverified","\tunknown"),false)==null,
                 "corrupt verification marker accepted");
 
-            string folder=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),"UpdatePilot-history-"+Guid.NewGuid().ToString("N"))).FullName;
+            string folder=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),"Updatenheimer-history-"+Guid.NewGuid().ToString("N"))).FullName;
             try
             {
                 string path=Path.Combine(folder,"checks.tsv");

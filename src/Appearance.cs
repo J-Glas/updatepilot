@@ -8,7 +8,7 @@ namespace Pilot
 
     internal static class Appearance
     {
-        const string Settings=@"Software\UpdatePilot";
+        const string Settings=@"Software\Updatenheimer";
         const string WindowsSettings=@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
         internal static Theme Load()
         {

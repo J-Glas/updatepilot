@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for contributing to UpdatePilot. Please read [README.md](README.md), [ARCHITECTURE.md](ARCHITECTURE.md), [KNOWN_ISSUES.md](KNOWN_ISSUES.md), and this guide before opening a pull request. Participation is covered by the [Code of Conduct](CODE_OF_CONDUCT.md).
+Thanks for contributing to Updatenheimer. Please read [README.md](README.md), [ARCHITECTURE.md](ARCHITECTURE.md), [KNOWN_ISSUES.md](KNOWN_ISSUES.md), and this guide before opening a pull request. Participation is covered by the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Development setup
 
@@ -21,6 +21,8 @@ pwsh -NoProfile -File build.ps1 -Test
 
 The default suite is offline and uses fake WinGet plus isolated temporary files. It builds all four binaries and runs the application and setup tests. It does not install third-party software or change real scheduled tasks.
 
+Build overrides use `UPDATENHEIMER_CSC`, `UPDATENHEIMER_WPF` and `UPDATENHEIMER_TEST_RUNNER`. The local CI script also uses `UPDATENHEIMER_CI_ROOT` and `UPDATENHEIMER_CI_EVIDENCE`. Previous product-prefixed variable names are not supported.
+
 Before proposing an installer, scheduler, package-profile, or safety change, add disposable-Windows-VM evidence. A build is not a runtime check, and a mock is not a live integration. Record exactly what was executed, on which revision, and what remains unverified; see [TESTING.md](TESTING.md).
 
 ## Fixtures and privacy
@@ -29,7 +31,7 @@ Use invented application records only. Never commit real inventories, local logs
 
 ## Safety-change policy
 
-UpdatePilot is fail-closed. Do not weaken these rules:
+Updatenheimer is fail-closed. Do not weaken these rules:
 
 - No automatic third-party installation.
 - No package execution without an independently reviewed profile and artifact verification.

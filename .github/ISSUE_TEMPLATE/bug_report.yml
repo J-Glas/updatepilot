@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a reproducible UpdatePilot problem without exposing machine data.
+description: Report a reproducible Updatenheimer problem without exposing machine data.
 title: "bug: "
 labels: [bug]
 body:

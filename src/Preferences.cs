@@ -10,7 +10,7 @@ namespace Pilot
 {
     internal sealed class Preferences
     {
-        const string Key=@"Software\UpdatePilot";
+        const string Key=@"Software\Updatenheimer";
         internal bool German,Warnings=true,Feeds=true;
         internal Theme Theme;
         internal string Encode()=>"UP1|"+(German?"de":"en")+"|"+Theme+"|"+(Warnings?"1":"0")+"|"+(Feeds?"1":"0");
@@ -40,7 +40,7 @@ namespace Pilot
 
     internal static class LocalData
     {
-        internal static string Folder=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"UpdatePilot");
+        internal static string Folder=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Updatenheimer");
         internal static void Delete()=>Delete(Folder);
 
         internal static void Delete(string folder)
@@ -117,14 +117,14 @@ namespace Pilot
                         T("Windows high contrast","Windows-Kontrastmodus")+"  "+(hc?T("On","Ein"):T("Off","Aus")));
             });
             Action(T("Import","Importieren"),()=>{
-                var picker=new OpenFileDialog{Filter="UpdatePilot|*.upsettings"};
+                var picker=new OpenFileDialog{Filter="Updatenheimer|*.upsettings"};
                 if(picker.ShowDialog(window)!=true)return;
                 var file=new FileInfo(picker.FileName);
                 if(file.Length>128 || (file.Attributes&FileAttributes.ReparsePoint)!=0)throw new IOException();
                 Set(Preferences.Parse(File.ReadAllText(file.FullName)));
             });
             Action(T("Export","Exportieren"),()=>{
-                var picker=new SaveFileDialog{FileName="UpdatePilot.upsettings",Filter="UpdatePilot|*.upsettings"};
+                var picker=new SaveFileDialog{FileName="Updatenheimer.upsettings",Filter="Updatenheimer|*.upsettings"};
                 if(picker.ShowDialog(window)==true)File.WriteAllText(picker.FileName,Get().Encode());
             });
             Action(T("Reset","Zurücksetzen"),()=>Set(new Preferences{German=System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="de"}));

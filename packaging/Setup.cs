@@ -8,6 +8,11 @@ using System.Security.Principal;
 using System.Text;
 using System.Windows.Forms;
 
+[assembly: AssemblyTitle("Updatenheimer Setup")]
+[assembly: AssemblyProduct("Updatenheimer")]
+[assembly: AssemblyVersion("0.1.0.0")]
+[assembly: AssemblyInformationalVersion("0.1.0-preview.3")]
+
 namespace Pilot.Packaging
 {
     internal sealed class Setup
@@ -35,7 +40,7 @@ namespace Pilot.Packaging
             void SetPath([MarshalAs(UnmanagedType.LPWStr)] string path);
         }
 
-        private const string App = "UpdatePilot";
+        private const string App = "Updatenheimer";
         private readonly string folder, executable, shortcut;
         private static string Text(string en, string de) =>
             CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de" ? de : en;
@@ -194,10 +199,26 @@ namespace Pilot.Packaging
         {
             string root = Path.Combine(Path.GetTempPath(), "Pilot Prüfstand " + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(root);
+            string previousFolder = Path.Combine(root, "PreviousApp");
+            string previousExecutable = Path.Combine(previousFolder, "PreviousApp.exe");
+            string previousShortcut = Path.Combine(root, "PreviousApp.lnk");
+            Directory.CreateDirectory(previousFolder);
+            File.WriteAllText(previousExecutable, "previous");
+            File.WriteAllText(previousShortcut, "previous shortcut");
             var setup = new Setup(root, root);
+            var assembly = typeof(Setup).Assembly;
+            if (assembly.GetCustomAttribute<AssemblyTitleAttribute>()?.Title != "Updatenheimer Setup" ||
+                assembly.GetCustomAttribute<AssemblyProductAttribute>()?.Product != "Updatenheimer" ||
+                assembly.GetName().Version.ToString() != "0.1.0.0" ||
+                assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion != "0.1.0-preview.3") return 14;
+            if (Path.GetFileName(setup.folder) != "Updatenheimer" ||
+                Path.GetFileName(setup.executable) != "Updatenheimer.exe" ||
+                Path.GetFileName(setup.shortcut) != "Updatenheimer.lnk") return 11;
             setup.Install();
             Verify(setup.executable);
             if (!File.Exists(setup.shortcut)) return 3;
+            if (File.ReadAllText(previousExecutable) != "previous" ||
+                File.ReadAllText(previousShortcut) != "previous shortcut") return 12;
             try { setup.Install(); return 4; } catch (IOException) { }
             File.AppendAllText(setup.executable, "changed");
             try { setup.Remove(); return 5; } catch (InvalidDataException) { }
@@ -215,7 +236,9 @@ namespace Pilot.Packaging
             }
             if (!File.Exists(setup.shortcut)) return 10;
             setup.Remove();
-            Directory.Delete(root);
+            if (File.ReadAllText(previousExecutable) != "previous" ||
+                File.ReadAllText(previousShortcut) != "previous shortcut") return 13;
+            Directory.Delete(root, true);
             return 0;
         }
 #endif

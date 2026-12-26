@@ -9,7 +9,7 @@ namespace Pilot
 {
     internal static class Pause
     {
-        static readonly string Folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"UpdatePilot");
+        static readonly string Folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Updatenheimer");
         static readonly string Marker=Path.Combine(Folder,"paused");
         internal static bool Active(string value,DateTime now) =>
             !DateTime.TryParseExact(value,"O",CultureInfo.InvariantCulture,DateTimeStyles.RoundtripKind,out var until)
@@ -84,7 +84,7 @@ namespace Pilot
         internal Tray(Action show,Action check,Action deferred,Action exit,Action refresh)
         {
             this.show=show; this.check=check; this.deferred=deferred; this.exit=exit; this.refresh=refresh;
-            icon.Text="UpdatePilot";
+            icon.Text="Updatenheimer";
             icon.Icon=CreateIcon();
             icon.DoubleClick+=(_,e)=>show();
             icon.BalloonTipClicked+=(_,e)=>show();
@@ -103,7 +103,7 @@ namespace Pilot
         {
             for(int i=menu.Items.Count-1;i>=0;i--)menu.Items[i].Dispose();
             void Add(string name,Action action)=>menu.Items.Add(name,null,(_,e)=>action());
-            Add(T("Open UpdatePilot","UpdatePilot öffnen"),show);
+            Add(T("Open Updatenheimer","Updatenheimer öffnen"),show);
             Add(T("Check WinGet","WinGet prüfen"),check);
             Add(T("View deferred","Zurückgestellte anzeigen"),deferred);
             menu.Items.Add(new Forms.ToolStripSeparator());
@@ -114,7 +114,7 @@ namespace Pilot
             menu.Items.Add(new Forms.ToolStripSeparator());
             Add(T("Exit","Beenden"),exit);
         }
-        public void Notice(string message)=>icon.ShowBalloonTip(5000,"UpdatePilot",message,Forms.ToolTipIcon.Warning);
+        public void Notice(string message)=>icon.ShowBalloonTip(5000,"Updatenheimer",message,Forms.ToolTipIcon.Warning);
         public void Dispose()
         {
             icon.Visible=false;

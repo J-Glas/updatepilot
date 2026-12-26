@@ -2,9 +2,12 @@
 
 **Private alpha — acceptance remains BLOCKED.**
 
-UpdatePilot currently provides local inventory, advisory update checks, process-protection explanations, optional schedules, packaging, and a fail-closed manual-update path. The production reviewed-profile catalog is empty, so no live package is eligible for installation.
+Updatenheimer currently provides local inventory, advisory update checks, process-protection explanations, optional schedules, packaging, and a fail-closed manual-update path. The production reviewed-profile catalog is empty, so no live package is eligible for installation.
 
 ## Verified evidence
+
+Issue #26 renames the product to Updatenheimer without changing update or fail-closed behavior. The full local pipeline passed under the prepared Wine 10/.NET Framework 4.8 environment: `build.ps1 -Test`, application and setup tests, packaging, Gitleaks against the tree and full Git history, Actionlint, and all SHA-256 checks. The suite includes renamed identity assertions and a setup sentinel proving a side-by-side previous installation and shortcut remain untouched. Native Windows and disposable-VM migration/task verification remain **NOT VERIFIED**.
+
 Issue #3 hardens WinGet detail parsing transactionally, adds provider trust classification and fixed-path Chocolatey/Scoop detection (`Providers.cs`), restricts `ALLUSERS=1` to machine `ArtCraft.WordCraft` MSI profiles, blocks OpenCode Desktop CLI guidance, and maps simulated regressions A–F in `docs/ADR/providers.md`. Windows `build.ps1 -Test` verification, WinGet COM, and SYSTEM inventory remain NOT VERIFIED.
 
 Issue #2 adds persistent local queue and per-application policy state (`PolicyQueue.cs`, `PolicyWindow.cs`, `docs/ADR/safe-queue.md`) with single-writer file locking, crash-recovery review state, deferral backoff, and simulated automatic dispatch tests (`QueueTests.cs`). The built-in reviewed profile catalog remains empty, no package has automatic approval, scheduled tasks remain monitor-only, and Windows `build.ps1 -Test` execution remains NOT VERIFIED on this Linux environment.
@@ -38,7 +41,7 @@ Evidence labels are deliberate: **implemented** is not **tested**, and **tested*
 
 | Area | Implemented | Tested / evidence | Verified / open limit |
 | --- | --- | --- | --- |
-| CI and reproducible build | `windows-latest` workflow in PR #18; one-command build in `TESTING.md` | Local `git diff --check`, YAML parse and `actionlint 1.7.12` passed | **NOT VERIFIED:** GitHub blocked run [51817516416](https://github.com/J-Glas/updatepilot/actions/runs/51817516416) before any step because of account billing/spending limits |
+| CI and reproducible build | `windows-latest` workflow in PR #18; one-command build in `TESTING.md` | Local `git diff --check`, YAML parse and `actionlint 1.7.12` passed | **NOT VERIFIED:** GitHub blocked run [51817516416](https://github.com/J-Glas/updatenheimer/actions/runs/51817516416) before any step because of account billing/spending limits |
 | Overview, inventory, details, queue, history | Existing WPF sections plus settings, searchable update history and redacted outcome export in this branch | Existing off-screen suite plus new settings/parser/redaction/local-deletion tests | Interactive keyboard, Narrator, high contrast, 100–200% DPI and reduced motion **NOT VERIFIED** |
 | Settings and privacy | DE/EN, System/Light/Dark, tray warnings, optional feeds, diagnostics, import/export/reset, local-data deletion; startup explicitly labeled unavailable | Strict settings round-trip/corrupt-input tests; off-screen settings accessibility-name test | Registry persistence and interactive behavior **NOT VERIFIED**; startup integration remains open |
 | Tray and automation | Existing tray actions, pauses, six-hour checks and optional daily task | Existing fake/injected tests; no host task changes in this work | Interactive tray, task identity, pause/recovery and standard-user VM behavior **NOT VERIFIED** |

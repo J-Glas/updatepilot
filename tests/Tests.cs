@@ -22,6 +22,7 @@ namespace Pilot
                 SafetyTests.Run();
                 ReviewTests.Run();
                 HistoryTests.Run();
+                RenameTests.Run();
                 QueueTests.Run();
                 VendorMetadataTests.Run();
                 InventoryTests.Run();
@@ -31,6 +32,7 @@ namespace Pilot
                 if(!Desktop.Matches(x,1)||Desktop.Matches(x,2)||!Desktop.Contains(x,"äpf"))throw new Exception("Filter");
                 if(Automation.OwnAction("other","--scheduled","pilot") || Automation.OwnAction("pilot","--install","pilot"))throw new Exception("Task identity");
                 var win=new Desktop { TestMode=true };
+                if(win.Title!="Updatenheimer")throw new Exception("Window title");
                 win.WindowStartupLocation=WindowStartupLocation.Manual;
                 win.Left=-20000;
                 win.ShowActivated=false;

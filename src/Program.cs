@@ -5,6 +5,8 @@ using System.Windows;
 using System.Reflection;
 [assembly: AssemblyVersion("0.1.0.0")]
 [assembly: AssemblyInformationalVersion("0.1.0-preview.3")]
+[assembly: AssemblyTitle("Updatenheimer")]
+[assembly: AssemblyProduct("Updatenheimer")]
 namespace Pilot
 {
     internal sealed class Item
@@ -58,7 +60,7 @@ namespace Pilot
         [STAThread]
         static int Main(string[] args)
         {
-            using(var gate = new Mutex(true, @"Local\UpdatePilot.Monitor.1", out bool first))
+            using(var gate = new Mutex(true, @"Local\Updatenheimer.Monitor.1", out bool first))
             {
                 if(!first) return 2;
                 return Dispatch(args,()=>new Application().Run(new Desktop()),MonitorJob.Run);

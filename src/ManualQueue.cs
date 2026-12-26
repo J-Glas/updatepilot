@@ -94,8 +94,8 @@ namespace Pilot
                 "\n"+T("Source: WinGet","Quelle: WinGet")+"\n"+T("Scope: ","Bereich: ")+scope+"\n"+
                 (p.MayNeedRestart?T("A restart may be required afterward.","Danach kann ein Neustart erforderlich sein."):
                     T("The reviewed profile does not expect a restart.","Das geprüfte Profil erwartet keinen Neustart."))+"\n\n"+
-                T("Save work before continuing. Installers can interrupt open apps. UpdatePilot will not close apps or restart Windows.",
-                    "Vorher Arbeit speichern. Installer können offene Apps unterbrechen. UpdatePilot schließt keine Apps und startet Windows nicht neu.");
+                T("Save work before continuing. Installers can interrupt open apps. Updatenheimer will not close apps or restart Windows.",
+                    "Vorher Arbeit speichern. Installer können offene Apps unterbrechen. Updatenheimer schließt keine Apps und startet Windows nicht neu.");
             return MessageBox.Show(this,description,T("Confirm this update","Dieses Update bestätigen"),
                 MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)==MessageBoxResult.Yes;
         }

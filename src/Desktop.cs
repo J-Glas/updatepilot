@@ -62,14 +62,14 @@ namespace Pilot
         {
             this.manualUpdates=manualUpdates;
             German=preferences.German;
-            Title="UpdatePilot";
+            Title="Updatenheimer";
             Width=Math.Min(1150,SystemParameters.WorkArea.Width);
             Height=Math.Min(750,SystemParameters.WorkArea.Height);
             MinWidth=660; MinHeight=520;
             WindowStartupLocation=WindowStartupLocation.CenterScreen;
             FontFamily=new FontFamily("Segoe UI"); FontSize=14;
             Content=root;
-            var brand=new TextBlock {Text="◈  UpdatePilot",FontSize=26,FontWeight=FontWeights.SemiBold, Margin=new Thickness(0,0,0,12)};
+            var brand=new TextBlock {Text="◈  Updatenheimer",FontSize=26,FontWeight=FontWeights.SemiBold, Margin=new Thickness(0,0,0,12)};
             Place(brand,Dock.Top);
             Place(tools,Dock.Top);
             Place(filters,Dock.Top);
@@ -147,10 +147,10 @@ namespace Pilot
                 int state=await Task.Run(()=>Automation.State());
                 string action=state==0?T("Create a daily WinGet check at 10 AM starting tomorrow?","Ab morgen täglich um 10 Uhr mit WinGet prüfen?"):
                     state==1?T("Pause the daily check?","Tägliche Prüfung pausieren?"):T("Resume the daily check?","Tägliche Prüfung fortsetzen?");
-                string hint=T("Only while signed in. Close UpdatePilot before the check. Keep the executable in place. No installations.",
-                    "Nur bei Anmeldung. UpdatePilot vorher schließen. Programmdatei am selben Ort lassen. Keine Installationen.");
+                string hint=T("Only while signed in. Close Updatenheimer before the check. Keep the executable in place. No installations.",
+                    "Nur bei Anmeldung. Updatenheimer vorher schließen. Programmdatei am selben Ort lassen. Keine Installationen.");
                 if(state>0)hint+=T("\nChoose No to remove the task. Cancel keeps it unchanged.","\nNein entfernt die Aufgabe. Abbrechen behält die Aufgabe bei.");
-                var result=MessageBox.Show(this,action+"\n\n"+hint,"UpdatePilot",MessageBoxButton.YesNoCancel,MessageBoxImage.Question,MessageBoxResult.Cancel);
+                var result=MessageBox.Show(this,action+"\n\n"+hint,"Updatenheimer",MessageBoxButton.YesNoCancel,MessageBoxImage.Question,MessageBoxResult.Cancel);
                 if(result==MessageBoxResult.Cancel || state==0 && result==MessageBoxResult.No)return;
                 await Task.Run(()=>Automation.Change(state,result==MessageBoxResult.No));
                 MessageBox.Show(this,T("Schedule changed.","Zeitplan geändert."));
@@ -288,7 +288,7 @@ namespace Pilot
             ActionButton(tools,T("More sources","Weitere Quellen"),async ()=>{
                 if(MessageBox.Show(this,T("Check WinGet, GitHub CLI, PowerShell and Node.js online? No local inventory is sent to GitHub or Node.js.",
                     "WinGet, GitHub CLI, PowerShell und Node.js online prüfen? GitHub und Node.js erhalten keine lokale Softwareliste."),
-                    "UpdatePilot",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes)
+                    "Updatenheimer",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes)
                     await Scan(true,true);
             }).IsEnabled=preferences.Feeds;
             ActionButton(tools,T("Hide to tray","Im Infobereich ausblenden"),ToTray);
@@ -401,7 +401,7 @@ namespace Pilot
                 if(warnings.Length==0)notified=false;
                 else if(preferences.Warnings && !IsVisible && !notified && tray!=null)
                 {
-                    tray.Notice(T("Incomplete scan. Open UpdatePilot for details.","Prüfung unvollständig. Details in UpdatePilot."));
+                    tray.Notice(T("Incomplete scan. Open Updatenheimer for details.","Prüfung unvollständig. Details in Updatenheimer."));
                     notified=true;
                 }
             }

@@ -1,8 +1,8 @@
 # Dependency inventory
 
-UpdatePilot's own code is licensed under the MIT License (see `LICENSE`). No NuGet package or third-party binary ships in the preview.
+Updatenheimer's own code is licensed under the MIT License (see `LICENSE`). No NuGet package or third-party binary ships in the preview.
 
-Windows, .NET Framework, WinGet, Visual Studio Build Tools, Roslyn, and PowerShell are platform or build tools, not bundled UpdatePilot components. Their own licenses and distribution terms apply independently.
+Windows, .NET Framework, WinGet, Visual Studio Build Tools, Roslyn, and PowerShell are platform or build tools, not bundled Updatenheimer components. Their own licenses and distribution terms apply independently.
 
 | Component | Use | Terms to check |
 | --- | --- | --- |

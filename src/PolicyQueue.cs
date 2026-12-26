@@ -65,7 +65,7 @@ namespace Pilot
     // One writer holds the lease from selection through post-install verification.
     internal sealed class PolicyQueue : IDisposable
     {
-        internal static string Root=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"UpdatePilot");
+        internal static string Root=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Updatenheimer");
         readonly FileStream lease;
         readonly string directory;
         readonly string file;

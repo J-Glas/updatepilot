@@ -29,7 +29,7 @@ namespace Pilot
             Expect(redacted!=null && redacted.Contains("Failed") && redacted.Contains("unverified") &&
                 !redacted.Contains("Private.Test") && !redacted.Contains("23.4") && History.Redact("broken")==null,
                 "outcome export redaction");
-            string folder=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),"UpdatePilot-data-"+Guid.NewGuid().ToString("N"))).FullName;
+            string folder=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),"Updatenheimer-data-"+Guid.NewGuid().ToString("N"))).FullName;
             try
             {
                 foreach(string name in new[]{"checks.tsv","updates.tsv","paused","keep.txt"})File.WriteAllText(Path.Combine(folder,name),"x");
